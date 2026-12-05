@@ -104,7 +104,7 @@
 │   ├── constants/theme.ts   디자인 토큰
 │   ├── lib/                 supabase, logger, 데이터 계층
 │   └── mocks/               목업용 가짜 데이터
-├── supabase/                migrations/, seed.sql, config.toml
+├── supabase/                migrations/, seed.sql, config.toml 또는 config.jsonc (Supabase CLI 3.x)
 ├── e2e/                     Playwright 테스트 (FR 수용 기준과 연결)
 ├── scripts/                 env-check, release 등
 └── .github/workflows/       ci.yml, keepalive.yml
@@ -131,7 +131,7 @@
 | 계획과 코드 | `/plan`과 `/build`는 같은 `feat/*` 브랜치에서 이어서 진행. PR 하나에 계획과 코드가 함께 담김 |
 | dev 합치기 | QA 통과 후 PR → 사람 리뷰 → squash merge |
 | main 합치기 | `/release`가 dev → main 릴리스 PR → 사람 최종 확인 → merge commit + 태그 |
-| 보호 | dev, main 모두 CI 통과 필수. 리뷰어 지정은 필수 아님(1인) |
+| 보호 | dev, main 모두 CI 통과 필수. 리뷰어 지정은 필수 아님(1인). GitHub 무료 계정의 비공개 저장소는 보호 규칙을 쓸 수 없다. 그때는 대체 규칙을 따른다: 명령은 dev·main에 직접 push하지 않고(릴리스 기록 커밋 제외), PR을 합치기 전에 사람이 그 PR의 CI 결과를 확인한다 |
 | stage | 기본 없음. `/add-stage`로 추가하면 dev → stage → main |
 
 ---

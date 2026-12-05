@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 ## 절차
 
-1. dev에서 `stage` 브랜치를 만들어 푸시하고 보호 규칙(CI 통과 필수)을 건다.
+1. dev에서 `stage` 브랜치를 만들어 푸시하고 보호 규칙(CI 통과 필수)을 건다. GitHub 무료 계정의 비공개 저장소라 보호 규칙이 막히면(403) 그렇게 알리고 건너뛴다. 이때는 PROCESS.md §6의 대체 규칙을 따른다.
 2. `.env.example`에 stage용 설명을 더하고, `docs/08-환경설정.md`의 표에 stage 행을 채운다. `.env.stage` 값은 사람이 넣는다.
 3. `scripts/release.sh`가 `stage` 대상을 받도록 한다: `.env.stage`를 읽어 DB migration → `wrangler pages deploy --branch stage`(미리보기 URL). 앱은 EAS `preview` 프로필(내부 배포)이지만 EAS 한도를 쓰므로 기본은 웹만.
 4. `/release` 흐름을 dev → stage(자동 확인 없이 배포) → 사람이 stage 확인 → stage → main으로 바꾼다고 `CLAUDE.md`에 적는다.
