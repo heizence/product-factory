@@ -23,9 +23,9 @@
   "devDependencies": {
     "@playwright/test": "^1",
     "dotenv-cli": "^8",
-    "jest": "^29",
+    "jest": "^30",
     "jest-expo": "*",
-    "@types/jest": "^29",
+    "@types/jest": "^30",
     "serve": "^14"
   },
   "jest": {
