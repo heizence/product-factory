@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { supabase } from './supabase';
+import { isSupabaseConfigured, supabase } from './supabase';
 import { version } from '../../package.json';
 
 type Level = 'debug' | 'info' | 'warn' | 'error';
@@ -9,7 +9,7 @@ type Level = 'debug' | 'info' | 'warn' | 'error';
 // 로깅 실패가 앱을 멈추게 하면 안 되므로 어떤 경우에도 throw 하지 않는다.
 export async function log(level: Level, message: string, context?: Record<string, unknown>) {
   if (__DEV__) console[level === 'debug' ? 'log' : level](`[${level}] ${message}`, context ?? '');
-  if (level === 'debug') return;
+  if (level === 'debug' || !isSupabaseConfigured) return;
   try {
     await supabase.from('app_logs').insert({
       level,

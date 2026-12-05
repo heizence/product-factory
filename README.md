@@ -39,6 +39,8 @@ claude plugin install unslop@heydamir
 claude plugin marketplace update heizence && claude plugin update product-factory@heizence
 ```
 
+`claude plugin update`는 `.claude-plugin/plugin.json`의 `version`을 보고 새 버전인지 판단합니다. 이 저장소를 고칠 때는 버전을 올려야(수정은 patch, 명령·규칙 추가는 minor) 설치한 쪽에서 업데이트를 받습니다. 바뀐 내용은 [CHANGELOG.md](./CHANGELOG.md)에 남깁니다. 업데이트한 플러그인은 Claude Code를 새로 열 때부터 적용됩니다.
+
 ## 명령
 
 | 명령 | 하는 일 | 사람이 하는 것 |
