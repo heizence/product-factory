@@ -1,0 +1,19 @@
+// {프로젝트} ERD — 원본. 스키마를 바꾸면 이 파일을 먼저 고치고 dbdiagram.io에서 erd.png를 다시 내보낸다.
+// 문법: https://dbml.dbdiagram.io/docs
+
+Table users {
+  id bigint [pk, increment]
+  email varchar(100) [not null, unique, note: '{설명}']
+  created_at datetime(6) [not null]
+}
+
+Table posts {
+  id bigint [pk, increment]
+  user_id bigint [not null, ref: > users.id]
+  title varchar(200) [not null]
+  created_at datetime(6) [not null]
+
+  indexes {
+    (user_id, created_at) [name: 'idx_posts_user_created']
+  }
+}

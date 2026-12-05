@@ -1,0 +1,35 @@
+{
+  "_comment": "/new-project 가 create-expo-app 이 만든 package.json 에 합친다. 이 파일은 합친 뒤 지운다.",
+  "scripts": {
+    "web": "dotenv -e .env.dev -- expo start --web",
+    "ios": "dotenv -e .env.dev -- expo run:ios",
+    "android": "dotenv -e .env.dev -- expo run:android",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "test": "jest",
+    "build:web": "dotenv -e .env.dev -- expo export -p web",
+    "e2e": "playwright test --project=e2e",
+    "e2e:screens": "playwright test --project=screens",
+    "mockup:screens": "UPDATE_MOCKUP=1 playwright test --project=screens",
+    "env:check": "node scripts/env-check.mjs",
+    "check:secrets": "node scripts/check-public-env.mjs",
+    "db:reset": "supabase db reset"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2",
+    "@react-native-async-storage/async-storage": "*",
+    "react-native-url-polyfill": "^2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "dotenv-cli": "^8",
+    "jest": "^29",
+    "jest-expo": "*",
+    "@types/jest": "^29",
+    "serve": "^14"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": ["/node_modules/", "/e2e/"]
+  }
+}

@@ -1,0 +1,82 @@
+# 🏭 Product Factory
+
+**아이디어부터 스토어 심사 제출까지, 초기 제품을 0원 인프라로 만드는 Claude Code 개발 프로세스**
+
+**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 승인, 리뷰, 결제만 하고, 기획·목업·개발·QA·릴리스는 Claude Code 명령이 진행합니다. Expo(iOS·Android·웹) + Supabase + Cloudflare Pages 무료 플랜을 기본 스택으로 씁니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
+
+---
+
+## 흐름
+
+```
+(사람) 아이디어 브리프   ← /idea: 시장 조사 + 질문으로 도움
+/plan    기획 확정: 기능(FR)·수용 기준·기술 결정(ADR)·목업(+unslop)·작업 분해
+(사람) 계획 검토 → /build 실행이 곧 승인
+/build   개발 → 로컬 QA → 자동 수정(최대 3회) → dev로 PR
+(사람) PR 리뷰 → 필요하면 /revise (몇 번이든)
+/release 릴리스 PR → (사람) 최종 확인 → 태그 → 웹·DB·EAS 심사 제출
+```
+
+자세한 규칙은 [PROCESS.md](./PROCESS.md), 문서 규격은 [standard/DOC-STANDARD.md](./standard/DOC-STANDARD.md)를 보세요.
+
+## 설치
+
+```bash
+claude plugin marketplace add heizence/product-factory
+claude plugin install product-factory@heizence
+```
+
+디자인 기본값인 unslop도 함께 설치합니다.
+
+```bash
+claude plugin marketplace add heydamir/unslop
+claude plugin install unslop@heydamir
+```
+
+업데이트:
+
+```bash
+claude plugin marketplace update heizence && claude plugin update product-factory@heizence
+```
+
+## 명령
+
+| 명령 | 하는 일 | 사람이 하는 것 |
+|---|---|---|
+| `/idea` | 시장 조사와 질문으로 아이디어 브리프 초안 작성 | 모든 답과 승인 |
+| `/new-project <이름>` | 비공개 저장소, Expo 앱, 문서 v3, Supabase, CI, 브랜치 보호 | 식별자 확인 |
+| `/plan` | 기능 정의, 기술 결정, 목업, unslop, tasks.md | 기술 결정, 첫 디자인 방향 승인, 계획 검토 |
+| `/build` | 개발, 로컬 QA(웹·iOS 시뮬레이터), PR | 실행 = 계획 승인 |
+| `/revise` | 리뷰 의견을 필요한 단계부터 다시 반영 | 리뷰 의견 |
+| `/release` | 버전, CHANGELOG, 릴리스 PR, 배포, 심사 제출 | 최종 확인, `.env.prod` 값 |
+| `/to-figma` | 목업을 Figma로 옮기고 링크 기록 | Figma 인증(`/mcp`) |
+| `/add-stage` | stage 환경 추가 | Supabase 프로젝트, `.env.stage` |
+| `/add-desktop` | Tauri 데스크톱 모듈 | 기술 결정, 서명 인증서 |
+
+## 저장소 구성
+
+| 경로 | 내용 |
+|---|---|
+| `.claude-plugin/` | 플러그인·마켓플레이스 정의 |
+| `skills/` | 명령 9개 |
+| `PROCESS.md` | 모든 명령이 따르는 공통 규칙의 원본 |
+| `standard/DOC-STANDARD.md` | 문서 규격 v3 ([doc-templates v2](https://github.com/heizence/doc-templates) 확장) |
+| `scaffold/` | 새 제품 저장소 뼈대 (문서 00~14, 디자인 폴더, Supabase, CI, 스크립트) |
+
+## 비용
+
+| 항목 | 무료 한도 | 넘을 때 |
+|---|---|---|
+| Supabase | 활성 프로젝트 2개, DB 500MB, MAU 5만 | 명령이 멈추고 알림, 유료 전환은 사람 |
+| Cloudflare Pages | 정적 요청 무제한, 월 500회 빌드 | - |
+| EAS | 월 30회 빌드(iOS 15회) | 심사 제출 때만 사용 |
+| GitHub Actions | 비공개 저장소 월 2,000분 | Linux 러너만 사용 |
+
+## 크레딧
+
+- 디자인 단계는 [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0)을 사용합니다. unslop은 이 저장소에 포함되지 않고 별도로 설치합니다.
+- 문서 규격은 [heizence/doc-templates](https://github.com/heizence/doc-templates) v2를 확장했습니다.
+
+## 라이선스
+
+MIT

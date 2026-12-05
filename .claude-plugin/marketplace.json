@@ -1,0 +1,6 @@
+{
+  "name": "heizence",
+  "description": "heizence의 개발 프로세스 플러그인",
+  "owner": { "name": "heizence" },
+  "plugins": [{ "name": "product-factory", "source": "./", "description": "아이디어 → 기획 → 개발 → QA → 릴리스 자동화 프로세스" }]
+}

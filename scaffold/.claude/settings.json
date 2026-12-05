@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.dev)",
+      "Read(./.env.prod)",
+      "Read(./.env.stage)",
+      "Read(./.env.local)",
+      "Edit(./.env.dev)",
+      "Edit(./.env.prod)",
+      "Edit(./.env.stage)",
+      "Write(./.env.dev)",
+      "Write(./.env.prod)",
+      "Write(./.env.stage)"
+    ]
+  }
+}

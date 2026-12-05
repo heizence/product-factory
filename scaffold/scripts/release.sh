@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# 운영(또는 stage) 배포. /release 가 사람의 최종 확인 후 실행한다.
+# .env.<환경> 은 이 스크립트가 직접 읽는다. 값은 출력하지 않는다.
+# 사용: scripts/release.sh [--env prod|stage] <db|web|ios|android|desktop>...
+set -euo pipefail
+
+ENV=prod
+if [[ "${1:-}" == "--env" ]]; then ENV="$2"; shift 2; fi
+TARGETS=("$@")
+[[ ${#TARGETS[@]} -eq 0 ]] && TARGETS=(db web ios android)
+has() { local t; for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done; return 1; }
+
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+if [[ "$ENV" == prod && "$BRANCH" != main ]]; then echo "✗ prod 배포는 main 에서만 합니다 (현재: $BRANCH)"; exit 1; fi
+if [[ -n "$(git status --porcelain)" ]]; then echo "✗ 작업 트리가 깨끗하지 않습니다"; exit 1; fi
+
+node scripts/env-check.mjs "$ENV" >/dev/null 2>&1 || { node scripts/env-check.mjs "$ENV" 2>&1 | grep "✗"; exit 1; }
+set -a; # shellcheck disable=SC1090
+source ".env.$ENV"; set +a
+
+step() { echo; echo "▶ $*"; }
+
+if has db || has web || has ios || has android; then :; fi
+
+if has db; then
+  step "DB migration ($ENV)"
+  supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" >/dev/null
+  supabase db push --password "$SUPABASE_DB_PASSWORD"
+fi
+
+if has web; then
+  step "웹 빌드와 배포 ($ENV)"
+  rm -rf dist
+  npx expo export -p web
+  PAGES_BRANCH=$([[ "$ENV" == prod ]] && echo main || echo "$ENV")
+  npx wrangler pages deploy dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch "$PAGES_BRANCH" --commit-dirty=false
+fi
+
+APP_PLATFORMS=()
+has ios && APP_PLATFORMS+=(ios)
+has android && APP_PLATFORMS+=(android)
+if [[ ${#APP_PLATFORMS[@]} -gt 0 ]]; then
+  PROFILE=$([[ "$ENV" == prod ]] && echo production || echo preview)
+  PLATFORM=$([[ ${#APP_PLATFORMS[@]} -eq 2 ]] && echo all || echo "${APP_PLATFORMS[0]}")
+  step "EAS 빌드 ($PROFILE, $PLATFORM)$([[ "$ENV" == prod ]] && echo ' + 심사 제출')"
+  if [[ "$ENV" == prod ]]; then
+    npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --auto-submit
+  else
+    npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive
+  fi
+fi
+
+if has desktop; then
+  if [[ ! -d src-tauri ]]; then echo "✗ 데스크톱 모듈이 없습니다 (/add-desktop)"; exit 1; fi
+  step "데스크톱 빌드"
+  npm run desktop:build
+  TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+  [[ -n "$TAG" ]] && gh release create "$TAG" --title "$TAG" --notes-from-tag 2>/dev/null || true
+  [[ -n "$TAG" ]] && gh release upload "$TAG" src-tauri/target/release/bundle/*/* --clobber
+fi
+
+echo; echo "✓ 배포 완료: ${TARGETS[*]} ($ENV)"

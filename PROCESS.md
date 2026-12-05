@@ -1,0 +1,178 @@
+# 🏭 Product Factory 프로세스
+
+모든 명령(스킬)이 따르는 규칙의 원본입니다. 명령마다 세부 절차는 `skills/<명령>/SKILL.md`에 있고, 여기에는 공통 규칙만 둡니다. 둘이 다르면 이 문서가 이깁니다.
+
+---
+
+## 1. 전제
+
+| 항목 | 기준 |
+|---|---|
+| 규모 | 초기 버전, 사용자 1천~1만 명 |
+| 운영 인프라 비용 | 0원이 목표. 무료 한도를 넘기 직전에 사람에게 알리고, 유료 전환은 사람이 결정 |
+| 자동화 비용 | 로컬 Claude Code 세션(구독) 안에서 실행. 무인 GitHub Actions는 Claude를 부르지 않는 작업(테스트, keepalive)만 |
+| 운영자 | 1명. 모든 승인을 혼자 한다 |
+| 저장소 | 제품 1개 = 비공개 모노레포 1개 |
+
+---
+
+## 2. 흐름
+
+```
+(사람)   아이디어 구체화          ← /idea 로 도움을 받을 수 있음 (시장 조사 + 질문)
+          docs/00-아이디어-브리프.md 확정
+/plan     기획 확정: FR·UC·NFR, 화면 목록, 기술 결정(ADR), 목업(Expo 화면 + 가짜 데이터) + unslop, tasks.md
+(사람)   계획 검토. 첫 회차는 디자인 방향 승인 → design/direction.md 고정
+          /build 실행 = 계획 승인
+/build    개발 → 로컬 QA → 자동 수정(최대 3회) → feat/* 에서 dev 로 PR
+(사람)   PR 리뷰. 고칠 것이 있으면 PR 코멘트나 문서에 남기고 /revise (횟수 제한 없음)
+/release  dev → main 릴리스 PR → (사람) 최종 확인
+          → 태그 → 웹 배포 → 운영 DB 반영 → EAS 빌드·심사 제출
+```
+
+선택 명령: `/to-figma`(목업을 Figma로), `/add-stage`(stage 환경), `/add-desktop`(Tauri 데스크톱), `/new-project`(새 제품 저장소).
+
+### 2-1. 사람이 하는 일 (자동화하지 않음)
+
+- 아이디어 구체화와 모든 결정(브리프, 계획 승인, PR 리뷰, 릴리스 최종 확인)
+- 결제가 필요한 일: 스토어 개발자 계정, 코드서명 인증서, 유료 플랜 전환
+- 계정 생성, 로그인, 키 발급과 `.env.*` 파일에 값 넣기
+- Figma 인증(`/mcp`에서 한 번)
+
+### 2-2. 멈추는 지점
+
+명령은 아래 상황에서 진행을 멈추고 사람에게 묻습니다. 그 밖에는 묻지 않고 끝까지 진행합니다.
+
+| 상황 | 멈추는 명령 | 남기는 것 |
+|---|---|---|
+| 기본 스택으로 처리하기 어려운 요구 (§3-1) | `/plan` | ADR 초안(대안, 추천안) |
+| 디자인 방향이 아직 없음 | `/plan` | unslop 점검 결과와 방향 5줄 |
+| 계획에 없는 기술 결정이 필요 | `/build` | 무엇이 빠졌는지. `/plan`으로 되돌림 |
+| 자동 수정 3회 실패 | `/build`, `/revise` | `07-트러블슈팅.md`에 원인 분석 |
+| `.env.*`에 필요한 변수가 비어 있음 | 모든 명령 | 빠진 변수 이름 (값은 보지 않음) |
+| 무료 한도 초과 위험 | 모든 명령 | 근거와 예상 비용 |
+| 되돌리기 어려운 외부 작업 직전 | `/release` | 변경 요약, CHANGELOG |
+
+---
+
+## 3. 기술 스택 (기본값)
+
+| 영역 | 선택 | 무료 한도 메모 |
+|---|---|---|
+| 앱 | Expo(React Native) + Expo Router + TypeScript. iOS·Android·웹을 한 코드베이스로 | - |
+| 데스크톱 (선택) | Tauri로 Expo 웹 빌드를 감쌈. `/add-desktop` | 코드서명 인증서는 유료 → 사람 |
+| 백엔드 | Supabase 무료 플랜(Postgres, Auth, Storage). 제품당 운영 프로젝트 1개 | 계정당 활성 무료 프로젝트 2개, DB 500MB, MAU 5만, 7일 무요청 시 일시정지 → keepalive |
+| 개발·QA DB | 로컬 Supabase(Docker, `supabase start`) | 0원 |
+| 웹 호스팅 | Cloudflare Pages (`expo export -p web` 결과물) | 정적 요청 무제한 |
+| 모바일 빌드 | QA는 네이티브 명령(`expo run:ios/android`). EAS Build는 심사 제출할 때만 | EAS 무료 월 30회(iOS 15회) |
+| 스토어 제출 | EAS Submit | - |
+| 로그 | Supabase `app_logs` 테이블, 30일 지나면 삭제 (pg_cron) | DB 500MB 안에서 |
+| 모니터링 | 보류 (Sentry, PostHog 등은 넣지 않음) | - |
+| CI | GitHub Actions, Linux 러너만 | 비공개 저장소 월 2,000분 |
+
+### 3-1. 기술 검토가 필요한 요구
+
+브리프나 계획에 아래가 있으면 `/plan`이 ADR 초안을 쓰고 멈춥니다.
+
+- 실시간 기능(채팅, 협업 편집, 라이브 위치) → Supabase Realtime 한도 확인
+- 결제·구독(인앱 결제 포함) → 스토어 정책, 수수료, 서버 검증
+- 오프라인 동기화
+- 데스크톱 앱
+- 무거운 연산, AI·LLM 호출 → 호출 비용이 사용자 수에 비례
+- 외부 API 연동, 푸시 알림, 위치·카메라 등 민감 권한
+- 개인정보·민감정보 저장 (스토어 심사의 개인정보 항목과 연결)
+
+---
+
+## 4. 저장소 구조 (제품 저장소)
+
+```
+<제품>/
+├── README.md                프로젝트 README = 문서 홈 (문서 규격 2층)
+├── CLAUDE.md                이 프로세스를 가리키는 프로젝트 규칙
+├── .claude/settings.json    .env.* 읽기 차단
+├── .env.example             변수 이름만. 값은 .env.dev / .env.prod / (.env.stage)
+├── docs/                    문서 규격 v3 (00~14)
+├── design/
+│   ├── direction.md         승인된 디자인 방향 (unslop 5줄)
+│   ├── screens/             목업 기준 스크린샷 (QA 비교 기준)
+│   └── figma/links.md       /to-figma 결과 링크
+├── tasks.md                 /plan 이 만든 작업 목록 (/build 의 입력)
+├── src/                     Expo 앱 (create-expo-app 기본 구조)
+│   ├── app/                 화면 (Expo Router)
+│   ├── components/ hooks/   
+│   ├── constants/theme.ts   디자인 토큰
+│   ├── lib/                 supabase, logger, 데이터 계층
+│   └── mocks/               목업용 가짜 데이터
+├── supabase/                migrations/, seed.sql, config.toml
+├── e2e/                     Playwright 테스트 (FR 수용 기준과 연결)
+├── scripts/                 env-check, release 등
+└── .github/workflows/       ci.yml, keepalive.yml
+```
+
+---
+
+## 5. 문서 규칙
+
+- 문서 규격은 이 저장소의 `standard/DOC-STANDARD.md`(v3)를 따릅니다.
+- 문서마다 맨 위에 상태 줄을 둡니다: `> **상태 :** 초안 | 승인 · **갱신 :** YYYY-MM-DD`. `/plan`이 쓰면 초안, 사람이 `/build`를 실행하면 계획 문서들이 승인으로 바뀝니다.
+- 기능 요구사항 ID는 `FR-도메인-번호`. 브랜치, 커밋, 테스트, CHANGELOG가 모두 이 ID로 연결됩니다.
+- 결정하면 `02`의 ADR, 막히면 `07`, QA 결과는 `13`, 릴리스는 `14`에 그때그때 남깁니다.
+
+---
+
+## 6. 작업 단위와 브랜치
+
+| 항목 | 규칙 |
+|---|---|
+| 작업 단위 | 기능 1개 또는 여러 개. 한 번에 맡긴 기능 묶음 = 브랜치 1개 = PR 1개 |
+| 브랜치 | `feat/<짧은-요약>` (dev에서 분기) |
+| 커밋 | 기능(FR)마다 따로. 메시지 앞에 FR ID: `FR-AUTH-001: 이메일 로그인` |
+| 계획과 코드 | `/plan`과 `/build`는 같은 `feat/*` 브랜치에서 이어서 진행. PR 하나에 계획과 코드가 함께 담김 |
+| dev 합치기 | QA 통과 후 PR → 사람 리뷰 → squash merge |
+| main 합치기 | `/release`가 dev → main 릴리스 PR → 사람 최종 확인 → merge commit + 태그 |
+| 보호 | dev, main 모두 CI 통과 필수. 리뷰어 지정은 필수 아님(1인) |
+| stage | 기본 없음. `/add-stage`로 추가하면 dev → stage → main |
+
+---
+
+## 7. QA
+
+`/build`는 `feat/*`에서 아래를 모두 통과해야 PR을 올립니다. CI가 1~2를 한 번 더 돌립니다.
+
+1. 타입 검사, 린트, Jest 단위 테스트
+2. Playwright: 웹 빌드에서 FR 수용 기준마다 테스트 1개 이상. 테스트 이름에 FR ID
+3. 화면 비교: 주요 화면을 웹(Playwright)과 iOS 시뮬레이터(`expo run:ios` 후 `xcrun simctl io booted screenshot`)로 찍어 `design/screens/` 목업과 비교. Android는 시간이 되면 같은 방식
+4. Claude 코드 리뷰: 계획(FR, ADR)과 어긋나는지, 비밀값 노출, 무료 한도를 넘길 패턴(폴링, 대용량 저장)
+
+실패하면 고치고 다시 돌립니다. 3회 안에 통과하지 못하면 멈추고 `07-트러블슈팅.md`에 남깁니다. 결과는 `13-QA.md`에 기록합니다.
+
+---
+
+## 8. 환경변수와 비밀값
+
+- 값은 로컬 `.env.dev`, `.env.prod`(필요하면 `.env.stage`)에만 둡니다. 모두 `.gitignore`. 커밋하는 것은 이름만 적은 `.env.example`.
+- 비밀번호 관리자(1Password, Bitwarden 등)에 `.env.prod`를 백업해 둡니다. 사람이 합니다.
+- **Claude는 `.env.*` 파일을 열지 않습니다.** 프로젝트 `.claude/settings.json`이 읽기를 막고, 값은 스크립트가 직접 읽습니다. 설정 여부는 `npm run env:check -- <dev|prod|stage>`로 이름과 설정 여부만 확인합니다.
+- 이름 규칙: 앱 번들에 들어가는 공개값은 `EXPO_PUBLIC_*`. 서버·배포 전용 비밀값은 그 밖의 이름. 커밋 전 검사(`scripts/check-public-env.mjs`)가 비밀값으로 보이는 이름이 `EXPO_PUBLIC_`로 시작하거나 코드에 하드코딩되면 막습니다.
+- GitHub Secrets는 쓰지 않습니다. keepalive에 필요한 운영 Supabase URL과 anon key는 원래 앱에 공개되는 값이라 저장소 Variables에 둡니다.
+- 협업자가 생기거나 무인 배포가 필요해지면 `.env.prod`를 GitHub Environment로 옮깁니다.
+
+---
+
+## 9. 버전과 릴리스
+
+- SemVer. 1.0.0 정식 출시 전에는 `0.x`. 기능 추가는 minor, 수정은 patch.
+- 빌드 번호는 EAS 원격 버전(`appVersionSource: remote`, `autoIncrement`)이 올립니다.
+- `CHANGELOG.md`와 `14-릴리스.md`는 dev에 합쳐진 PR 제목과 FR ID로 `/release`가 씁니다.
+- 태그 `vX.Y.Z`를 main에 붙입니다. 롤백은 이전 태그로 웹을 다시 배포하고, DB는 되돌리는 migration을 새로 추가합니다(운영 DB를 직접 고치지 않음).
+- `/release`는 이 Mac의 main 브랜치에서만 실행합니다.
+
+---
+
+## 10. 디자인
+
+- 목업은 Expo 화면 컴포넌트 + `src/mocks/`의 가짜 데이터로 만듭니다. `/build`는 가짜 데이터를 실제 데이터 연결로 바꿉니다.
+- 모든 UI 작업에 `unslop`을 적용합니다. 첫 회차에 사람이 방향을 승인하면 `design/direction.md`에 고정하고, 그다음부터는 묻지 않고 그 방향으로 적용합니다.
+- Figma는 선택입니다. `/to-figma`가 `figma:figma-generate-design`으로 옮기고 링크를 `design/figma/links.md`와 `12-UI-설계.md`에 남깁니다.
+- unslop은 CC BY 4.0입니다. 출처: Damir Sokolovsky, https://github.com/heydamir/unslop
