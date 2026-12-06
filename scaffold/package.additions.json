@@ -9,10 +9,12 @@
     "test": "jest",
     "build:web": "dotenv -e .env.dev -- expo export -p web",
     "e2e": "playwright test --project=e2e --pass-with-no-tests",
-    "e2e:screens": "playwright test --project=screens --pass-with-no-tests",
-    "mockup:screens": "UPDATE_MOCKUP=1 playwright test --project=screens --pass-with-no-tests",
+    "e2e:screens": "playwright test --project=screens --project=screens-mobile --pass-with-no-tests",
+    "mockup:screens": "UPDATE_MOCKUP=1 playwright test --project=screens --project=screens-mobile --pass-with-no-tests",
     "env:check": "node scripts/env-check.mjs",
     "check:secrets": "node scripts/check-public-env.mjs",
+    "build:preflight": "node scripts/preflight.mjs",
+    "env:link": "node scripts/link-env.mjs",
     "db:reset": "supabase db reset"
   },
   "dependencies": {
@@ -26,10 +28,17 @@
     "jest": "^30",
     "jest-expo": "*",
     "@types/jest": "^30",
-    "serve": "^14"
+    "serve": "^14",
+    "pixelmatch": "^5",
+    "pngjs": "^7",
+    "@types/pixelmatch": "^5",
+    "@types/pngjs": "^6"
   },
   "jest": {
     "preset": "jest-expo",
-    "testPathIgnorePatterns": ["/node_modules/", "/e2e/"]
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/"
+    ]
   }
 }

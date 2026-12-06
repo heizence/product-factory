@@ -2,6 +2,41 @@
 
 Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugin/plugin.json`의 `version`과 같습니다.
 
+## 0.3.0 — 2026-12-06
+
+cueday v2를 만들면서 `/plan`과 `/build` 중간에 여러 번 멈췄습니다(브리프 승인, 비밀값 파일, worktree에 없는 `.env.dev`, 비용 승인, 덧붙인 범위 확인, Auto-fix 질문). 사람이 확인할 것을 `/plan` 앞뒤로 모으고, `/build`는 시작하면 끝날 때까지 묻지 않게 했습니다. 사람의 PR 검수 대신 자동 리뷰와 자동 머지 관문으로 dev에 합칩니다.
+
+### 바뀐 절차
+
+- `/plan`
+  - 사람에게 묻는 것을 세 창구로 모았습니다: ① 기획 인터뷰(grill-me 방식, 스파이크 예산, 브라우저 허용), ② 결정 묶음(ADR, 디자인 방향, 가정 목록), ③ 빌드 준비(키, `tasks.md` §0).
+  - `/plan` 실행이 브리프 승인입니다. 브리프가 `초안`이어도 멈추지 않습니다.
+  - 새 단계: 여정 리허설(빈 상태·오류·경계를 표로), 상태 전이표와 비용·남용 시나리오, 기술 스파이크, 목업 클릭 리허설(1440·390), 독립 계획 리뷰(서브에이전트 3개), 테스트 이름까지 쓰는 작업 분해, 시작 점검.
+  - 시간 예산 3~4시간. 시간을 아끼려고 절차를 줄이지 않습니다.
+- `/build`
+  - 시작 점검(`npm run build:preflight`)을 지나면 묻지 않습니다. 실행이 `tasks.md` §0 사전 승인입니다.
+  - 계획에 없는 결정은 멈추지 않고 그 작업을 `보류`로 둔 채 계속합니다. §0에 없는 비용·범위는 하지 않습니다. 모두 PR "보류한 것·판단한 것"에 남깁니다.
+  - QA에 데스크톱·모바일 화면 자동 비교, 탐색 QA, 승인된 실제 백엔드 점검, 관점별 병렬 리뷰(보안·비용 / 계획 일치 / UI·접근성 / 테스트 커버리지)를 넣었습니다.
+  - **자동 머지.** 관문(QA 통과, 막는 문제 0, 필수 FR 완료, migration은 새 파일만, 민감 파일 변경 없음, PR CI 통과)을 모두 통과하면 dev에 squash merge합니다. GitHub `--auto`는 쓰지 않습니다.
+  - `tasks.md` 상태 열을 작업마다 커밋해, 끊기면 다시 실행해 이어 갑니다.
+  - 자동 수정 3회 실패는 멈춤이 아니라 "머지하지 않고 끝냄"입니다.
+- `/revise`: dev를 써 본 의견을 채팅으로 받습니다. 앞선 PR이 이미 머지됐으면 새 브랜치를 만듭니다. 코드만 고치면 묻지 않고, 계획이 바뀌면 계획을 고친 뒤 한 번만 묻습니다. 끝나면 같은 관문으로 자동 머지합니다.
+- `/new-project`: squash 머지와 머지된 브랜치 자동 삭제를 켭니다.
+- `PROCESS.md`: §2 흐름과 시간 예산, §2-2 사람에게 묻는 때, §2-3 사전 승인, §2-4 표에 없는 결정의 기본값, §2-5 긴 작업, §6 dev 합치기, §7 QA, §7-1 자동 머지 관문, §8 함수 비밀값과 worktree를 고쳤습니다.
+
+### 뼈대
+
+- `scripts/preflight.mjs`(`npm run build:preflight`): Node, `.env.dev`, 함수 비밀값, Docker, 로컬 Supabase, `gh` 로그인, push 권한, squash 머지, Playwright 브라우저, 작업 트리를 한 번에 확인합니다. 값은 보지 않습니다.
+- `scripts/link-env.mjs`(`npm run env:link`): worktree에 원본 checkout의 비밀값 파일을 심볼릭 링크로 연결합니다.
+- `.claude/settings.json`: `/build`가 쓰는 명령 허용 목록, 함수 비밀값과 위험 명령(main·dev push, force push, `--auto` 머지, 운영 DB push, `--no-verify`) 차단을 넣었습니다.
+- `tasks.md`: §0 사전 승인과 빌드 준비, 테스트 이름 열, 상태 값(`대기` / `진행` / `완료` / `보류`).
+- 화면 비교: `screens`(1440 → `SCR-NNN.web.png`)와 `screens-mobile`(390 → `SCR-NNN.mobile.png`) 두 프로젝트. 현재 화면과 목업의 차이 비율을 `test-results/screens/*.json`과 차이 이미지로 남깁니다(`pixelmatch`, `pngjs`).
+- 문서: 01에 결정 기록과 가정, 여정 리허설 표. 02에 상태 전이·남용 시나리오, 기술 스파이크, 계획 리뷰. 08에 worktree와 함수 비밀값. PR 템플릿에 관점별 리뷰, 보류한 것, 자동 머지 관문, 써 볼 것.
+
+### 기존 제품 저장소에 적용하기
+
+뼈대는 새 저장소에만 들어갑니다. 이미 있는 저장소는 다음을 옮겨야 합니다: `scripts/preflight.mjs`, `scripts/link-env.mjs`, `package.json` 스크립트 2개(`build:preflight`, `env:link`)와 화면 비교 스크립트, `.claude/settings.json`의 `allow`·`deny`, `tasks.md` §0, `e2e/screens.spec.ts`와 `playwright.config.ts`의 화면 프로젝트(이전 `SCR-NNN.web.png`는 iPhone 너비였으므로 `npm run mockup:screens`로 다시 만듦), `gh repo edit --enable-squash-merge --delete-branch-on-merge`.
+
 ## 0.2.0 — 2026-12-06
 
 첫 제품(cueday) 리뷰에서 "디자인이 투박하다"는 의견이 나와, 디자인 방향을 정하기 전에 레퍼런스를 모으는 단계를 넣었습니다.

@@ -2,7 +2,7 @@
 
 **아이디어부터 스토어 심사 제출까지, 초기 제품을 0원 인프라로 만드는 Claude Code 개발 프로세스**
 
-**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 승인, 리뷰, 결제만 하고, 기획·목업·개발·QA·릴리스는 Claude Code 명령이 진행합니다. Expo(iOS·Android·웹) + Supabase + Cloudflare Pages 무료 플랜을 기본 스택으로 씁니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
+**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. Expo(iOS·Android·웹) + Supabase + Cloudflare Pages 무료 플랜을 기본 스택으로 씁니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
 
 ---
 
@@ -10,10 +10,12 @@
 
 ```
 (사람) 아이디어 브리프   ← /idea: 시장 조사 + 질문으로 도움
-/plan    기획 확정: 기능(FR)·수용 기준·기술 결정(ADR)·레퍼런스 수집·목업(+unslop)·작업 분해
-(사람) 계획 검토 → /build 실행이 곧 승인
-/build   개발 → 로컬 QA → 자동 수정(최대 3회) → dev로 PR
-(사람) PR 리뷰 → 필요하면 /revise (몇 번이든)
+/plan    ① 기획 인터뷰 → 기능(FR)·여정 리허설·기술 검토·스파이크·레퍼런스
+         ② 결정 묶음(ADR, 디자인 방향, 가정) → 목업·클릭 리허설·계획 리뷰·작업 분해
+         ③ 빌드 준비(키, 사전 승인 표)          ← 사람에게 묻는 것은 이 세 번뿐
+(사람) /build 실행이 곧 계획과 사전 승인
+/build   개발 → QA·탐색 QA·관점별 리뷰 → 자동 수정(최대 3회) → PR → CI → dev 자동 머지
+(사람) dev를 써 보고 의견 → /revise (몇 번이든, 같은 방식으로 자동 머지)
 /release 릴리스 PR → (사람) 최종 확인 → 태그 → 웹·DB·EAS 심사 제출
 ```
 
@@ -49,7 +51,7 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 | `/new-project <이름>` | 비공개 저장소, Expo 앱, 문서 v3, Supabase, CI, 브랜치 보호 | 식별자 확인 |
 | `/plan` | 기능 정의, 기술 결정, 레퍼런스 수집, 목업, unslop, tasks.md | 기술 결정, 디자인 방향 승인(첫 회차, 다시 할 때), 계획 검토 |
 | `/build` | 개발, 로컬 QA(웹·iOS 시뮬레이터), PR | 실행 = 계획 승인 |
-| `/revise` | 리뷰 의견을 필요한 단계부터 다시 반영 | 리뷰 의견 |
+| `/revise` | dev를 써 본 의견을 필요한 단계부터 다시 반영하고 자동 머지 | 의견 |
 | `/release` | 버전, CHANGELOG, 릴리스 PR, 배포, 심사 제출 | 최종 확인, `.env.prod` 값 |
 | `/to-figma` | 목업을 Figma로 옮기고 링크 기록 | Figma 인증(`/mcp`) |
 | `/add-stage` | stage 환경 추가 | Supabase 프로젝트, `.env.stage` |
