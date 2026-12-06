@@ -21,8 +21,8 @@
 ```
 (사람)   아이디어 구체화          ← /idea 로 도움을 받을 수 있음 (시장 조사 + 질문)
           docs/00-아이디어-브리프.md 확정
-/plan     기획 확정: FR·UC·NFR, 화면 목록, 기술 결정(ADR), 목업(Expo 화면 + 가짜 데이터) + unslop, tasks.md
-(사람)   계획 검토. 첫 회차는 디자인 방향 승인 → design/direction.md 고정
+/plan     기획 확정: FR·UC·NFR, 화면 목록, 기술 결정(ADR), 레퍼런스 수집, 목업(Expo 화면 + 가짜 데이터) + unslop, tasks.md
+(사람)   계획 검토. 첫 회차(와 디자인을 다시 할 때)는 디자인 방향 승인 → design/direction.md 고정
           /build 실행 = 계획 승인
 /build    개발 → 로컬 QA → 자동 수정(최대 3회) → feat/* 에서 dev 로 PR
 (사람)   PR 리뷰. 고칠 것이 있으면 PR 코멘트나 문서에 남기고 /revise (횟수 제한 없음)
@@ -46,7 +46,7 @@
 | 상황 | 멈추는 명령 | 남기는 것 |
 |---|---|---|
 | 기본 스택으로 처리하기 어려운 요구 (§3-1) | `/plan` | ADR 초안(대안, 추천안) |
-| 디자인 방향이 아직 없음 | `/plan` | unslop 점검 결과와 방향 5줄 |
+| 디자인 방향이 아직 없거나, 사람이 디자인을 다시 하자고 함 | `/plan` | 레퍼런스 요약(`design/references.md`), unslop 점검 결과와 방향 5줄 |
 | 계획에 없는 기술 결정이 필요 | `/build` | 무엇이 빠졌는지. `/plan`으로 되돌림 |
 | 자동 수정 3회 실패 | `/build`, `/revise` | `07-트러블슈팅.md`에 원인 분석 |
 | `.env.*`에 필요한 변수가 비어 있음 | 모든 명령 | 빠진 변수 이름 (값은 보지 않음) |
@@ -95,6 +95,8 @@
 ├── docs/                    문서 규격 v3 (00~14)
 ├── design/
 │   ├── direction.md         승인된 디자인 방향 (unslop 5줄)
+│   ├── references.md        레퍼런스: 관련 서비스, 디자인 리소스, 가져올 패턴 (§10-1)
+│   ├── references/          사람이 모은 레퍼런스 스크린샷 (선택)
 │   ├── screens/             목업 기준 스크린샷 (QA 비교 기준)
 │   └── figma/links.md       /to-figma 결과 링크
 ├── tasks.md                 /plan 이 만든 작업 목록 (/build 의 입력)
@@ -173,6 +175,29 @@
 ## 10. 디자인
 
 - 목업은 Expo 화면 컴포넌트 + `src/mocks/`의 가짜 데이터로 만듭니다. `/build`는 가짜 데이터를 실제 데이터 연결로 바꿉니다.
-- 모든 UI 작업에 `unslop`을 적용합니다. 첫 회차에 사람이 방향을 승인하면 `design/direction.md`에 고정하고, 그다음부터는 묻지 않고 그 방향으로 적용합니다.
+- 디자인 방향을 정하기 전에 레퍼런스를 모읍니다(§10-1). 방향과 목업은 레퍼런스에서 가져올 패턴을 근거로 만듭니다.
+- 모든 UI 작업에 `unslop`을 적용합니다. 첫 회차에 사람이 방향을 승인하면 `design/direction.md`에 고정하고, 그다음부터는 묻지 않고 그 방향으로 적용합니다. 사람이 디자인을 다시 하자고 하면(예: "투박하다", "다른 앱들을 참고해 다시") 레퍼런스부터 다시 모으고 새 방향을 승인받습니다.
 - Figma는 선택입니다. `/to-figma`가 `figma:figma-generate-design`으로 옮기고 링크를 `design/figma/links.md`와 `12-UI-설계.md`에 남깁니다.
 - unslop은 CC BY 4.0입니다. 출처: Damir Sokolovsky, https://github.com/heydamir/unslop
+
+### 10-1. 레퍼런스
+
+`/plan`이 모으고 `design/references.md`에 남깁니다. 두 가지를 함께 봅니다.
+
+1. **관련 서비스.** 같은 문제를 푸는 실제 서비스 3~5개. 브리프 `3-1. 경쟁·대체 제품`에서 고르고, 부족하면 더 찾습니다.
+2. **디자인 리소스.** 아래 사이트에서 같은 분야의 UI 키트와 실제 앱 화면 3~5개.
+
+| 사이트 | 보는 것 | 비용 | 메모 |
+|---|---|---|---|
+| [UI Store](https://www.uistore.design/categories/apps/) | UI 키트 (Figma, Sketch, XD) | 무료 | 라이선스는 키트마다 확인 |
+| [Figma Community](https://www.figma.com/community) | UI 키트, 템플릿 | 무료 | 파일마다 라이선스 표시. 검색어 예: `habit tracker` |
+| [UI8 Freebies](https://ui8.net/category/freebies) | UI 키트, 목업 | 무료 | 라이선스는 상품마다 확인 |
+| [Mobbin](https://mobbin.com/) | 실제 출시 앱의 화면과 흐름 | 일부 무료, 전체는 유료 | 로그인해야 많이 보임 |
+| [Refero](https://refero.design/) | 실제 앱의 화면, 흐름, 패턴 | 일부 무료, 전체는 유료 | 로그인해야 많이 보임 |
+
+규칙:
+
+- **패턴을 가져오고, 화면을 베끼지 않습니다.** 정보 배치, 흐름, 상호작용, 밀도처럼 구조를 가져옵니다. 다른 제품의 로고, 일러스트, 아이콘, 고유한 화면 구성을 그대로 옮기지 않습니다.
+- **키트 파일을 직접 쓸 때만 라이선스를 확인합니다.** 상업적 사용이 허용될 때만 쓰고, 출처를 `design/references.md`에 남깁니다. 확인할 수 없으면 쓰지 않습니다.
+- **사이트는 브라우저로 엽니다.** 위 사이트 대부분은 자동 수집(WebFetch)을 막거나 JS로만 그려집니다. 브라우저 도구(데스크톱 앱의 앱 안 브라우저 `mcp__Claude_Browser__*`, 또는 Claude in Chrome)로 엽니다. 봇 확인(CAPTCHA)은 넘기지 않습니다. 로그인이 필요하면 사람에게 로그인을 부탁하거나 그 사이트를 건너뜁니다.
+- 사람이 직접 고른 레퍼런스(링크, 스크린샷)가 있으면 그것을 먼저 씁니다. 스크린샷은 `design/references/`에 둡니다.

@@ -47,7 +47,7 @@ GitHub 위키의 사이드바 대신, 파일 이름 앞 번호로 순서를 정�
 | `docs/14-릴리스.md` | 버전 규칙, 릴리스 기록, 롤백 절차, 출시 전 점검 | 기본 |
 | `docs/diagrams/` | 아키텍처(`architecture.drawio.svg`), ERD 원본과 그림(`erd.dbml`, `erd.png`) | 기본 |
 | `docs/images/` | 화면 캡처(Grafana, k6 결과 등) | 해당 시 |
-| `design/` | 디자인 방향(`direction.md`), 목업 기준 스크린샷(`screens/`), Figma 링크(`figma/links.md`) | 기본 |
+| `design/` | 디자인 방향(`direction.md`), 레퍼런스(`references.md`), 목업 기준 스크린샷(`screens/`), Figma 링크(`figma/links.md`) | 기본 |
 
 문서를 빼면 번호는 다시 매기지 않아도 됩니다(예: 03이 없으면 02 다음이 04). 번호는 순서를 정할 뿐이고, 링크가 깨지지 않는 쪽이 더 중요합니다.
 

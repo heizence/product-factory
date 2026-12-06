@@ -10,7 +10,7 @@
 
 ```
 (사람) 아이디어 브리프   ← /idea: 시장 조사 + 질문으로 도움
-/plan    기획 확정: 기능(FR)·수용 기준·기술 결정(ADR)·목업(+unslop)·작업 분해
+/plan    기획 확정: 기능(FR)·수용 기준·기술 결정(ADR)·레퍼런스 수집·목업(+unslop)·작업 분해
 (사람) 계획 검토 → /build 실행이 곧 승인
 /build   개발 → 로컬 QA → 자동 수정(최대 3회) → dev로 PR
 (사람) PR 리뷰 → 필요하면 /revise (몇 번이든)
@@ -47,7 +47,7 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 |---|---|---|
 | `/idea` | 시장 조사와 질문으로 아이디어 브리프 초안 작성 | 모든 답과 승인 |
 | `/new-project <이름>` | 비공개 저장소, Expo 앱, 문서 v3, Supabase, CI, 브랜치 보호 | 식별자 확인 |
-| `/plan` | 기능 정의, 기술 결정, 목업, unslop, tasks.md | 기술 결정, 첫 디자인 방향 승인, 계획 검토 |
+| `/plan` | 기능 정의, 기술 결정, 레퍼런스 수집, 목업, unslop, tasks.md | 기술 결정, 디자인 방향 승인(첫 회차, 다시 할 때), 계획 검토 |
 | `/build` | 개발, 로컬 QA(웹·iOS 시뮬레이터), PR | 실행 = 계획 승인 |
 | `/revise` | 리뷰 의견을 필요한 단계부터 다시 반영 | 리뷰 의견 |
 | `/release` | 버전, CHANGELOG, 릴리스 PR, 배포, 심사 제출 | 최종 확인, `.env.prod` 값 |
