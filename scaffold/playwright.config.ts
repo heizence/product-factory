@@ -15,6 +15,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'e2e', testIgnore: /screens\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'screens', testMatch: /screens\.spec\.ts/, use: { ...devices['iPhone 15'], browserName: 'chromium' } },
+    // 화면 비교: 데스크톱 1440 → SCR-NNN.web.png, 모바일 390 → SCR-NNN.mobile.png
+    { name: 'screens', testMatch: /screens\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'screens-mobile', testMatch: /screens\.spec\.ts/, use: { ...devices['iPhone 15'], browserName: 'chromium', viewport: { width: 390, height: 844 } } },
   ],
 });

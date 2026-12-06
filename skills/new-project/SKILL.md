@@ -29,7 +29,7 @@ disable-model-invocation: true
    - 템플릿 구조가 이와 다르면(예: `src/` 없이 `app/`) 뼈대의 `src/` 경로를 그 구조에 맞춰 옮기고 사람에게 알린다.
 3. **뼈대 복사.** `../../scaffold/`의 내용을 숨김 파일까지 저장소 루트에 복사한다(`package.additions.json` 제외).
    - 덮어쓴다: `README.md`, `src/app/_layout.tsx`, `src/app/index.tsx`(자리표시 화면), `.gitignore`. `.gitignore`는 덮어쓴 뒤 템플릿에만 있던 항목(`expo-env.d.ts`, `*.tsbuildinfo`, `.metro-health-check*`, `.kotlin/`, `*.pem` 등)을 뒤에 덧붙인다.
-   - 합친다: `.claude/settings.json`. 템플릿 쪽(`enabledPlugins` 등)과 뼈대 쪽(`.env.*` 읽기 차단 `permissions`)의 키를 모두 남긴다.
+   - 합친다: `.claude/settings.json`. 템플릿 쪽(`enabledPlugins` 등)과 뼈대 쪽(`permissions`: `/build` 명령 허용 목록 `allow`와 비밀값·위험 명령 차단 `deny`)의 키를 모두 남긴다.
    - 남긴다: `app.json`. `app.config.ts`가 그 위에 덮어쓴다.
    - `package.json`은 덮어쓰지 말고 `scaffold/package.additions.json`의 `scripts`, `jest`를 합친 뒤 `npm install`한다. 의존성은 이렇게 받는다.
      - 버전이 `*`인 Expo 계열 패키지는 SDK에 맞는 버전으로: dependencies는 `npx expo install <이름>`, devDependencies(`jest-expo`)는 `npx expo install <이름> -- -D`. `npx expo install`이 devDependencies 대신 dependencies에 넣으면 옮긴다.
@@ -41,9 +41,10 @@ disable-model-invocation: true
 5. **Supabase.** `supabase init`(이미 `supabase/config.*`가 있으면 건너뜀). CLI 버전에 따라 `config.toml` 또는 `config.jsonc`가 생긴다. `supabase/migrations/`의 `app_logs` migration이 들어 있는지 확인한다.
 6. **git 훅.** `git config core.hooksPath .githooks`. 커밋 전 검사가 `scripts/check-public-env.mjs`를 돌린다. 검사가 막으면 원인을 고친다. 검사를 끄거나 `--no-verify`로 넘기지 않는다.
 7. **첫 커밋과 저장소.** main에 첫 커밋 → `gh repo create <소유자>/<이름> --private --source . --push` → `dev` 브랜치 생성·푸시 → 기본 브랜치를 `dev`로. push가 거절되면 저장소는 이미 만들어진 상태이므로, 원인을 고친 뒤 `git push -u origin main`부터 이어간다.
-8. **브랜치 보호.** `gh api`로 `main`, `dev`에 "CI 통과 필수(체크 이름 `test`)"를 건다. 리뷰어는 필수로 하지 않는다. GitHub 무료 계정의 비공개 저장소는 보호 규칙을 쓸 수 없다(403 "Upgrade to GitHub Pro"). 그러면 그렇게 알리고 건너뛰며, PROCESS.md §6의 대체 규칙(합치기 전에 CI 결과를 직접 확인)을 안내한다.
+8. **머지 설정과 브랜치 보호.** `gh repo edit --enable-squash-merge --delete-branch-on-merge`로 squash 머지를 켜고 머지된 브랜치를 자동으로 지우게 한다(`/build`의 자동 머지가 쓴다). 그다음 `gh api`로 `main`, `dev`에 "CI 통과 필수(체크 이름 `test`)"를 건다. 리뷰어는 필수로 하지 않는다. GitHub 무료 계정의 비공개 저장소는 보호 규칙을 쓸 수 없다(403 "Upgrade to GitHub Pro"). 그러면 그렇게 알리고 건너뛰며, PROCESS.md §6의 대체 규칙(합치기 전에 CI 결과를 직접 확인)을 안내한다.
 9. **안내.** 첫 CI 실행(`gh run list --limit 2`)의 링크를 알린다. 결과를 기다리지는 않는다. 사람이 할 일을 체크리스트로 보여준다.
    - `.env.dev` 만들기(`cp .env.example .env.dev`, 값은 `supabase start` 출력). 값이 없어도 앱은 뜨지만 로그 기록은 건너뛴다.
+   - `npm run build:preflight`로 `/build`에 필요한 것 확인(값은 보지 않음)
    - 운영 계정·키 등록은 출시 전에(`docs/08-환경설정.md` §4)
    - 다음 단계: 이 저장소 폴더에서 Claude Code를 연다 → 브리프가 없으면 `/idea` 또는 브리프 직접 작성 → 브리프 상태를 `승인`으로 → `/plan`
 
