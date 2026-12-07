@@ -2,6 +2,25 @@
 
 Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugin/plugin.json`의 `version`과 같습니다.
 
+## 0.4.0 — 2026-12-07
+
+웹만 만드는 제품을 위한 웹 전용 스택을 더하고, 모든 제품이 UI 요소를 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)(ydj515, MIT)의 패턴에서 고르게 했습니다.
+
+### 웹 전용 스택
+
+- `/new-project`가 브리프의 플랫폼으로 스택을 추천하고 확인받습니다. iOS·Android가 있으면 Expo(기본값), 웹만이면 웹 전용.
+- `scaffold-web/`: Vite + React + TypeScript + Tailwind CSS v4 + React Router + Vitest. `scaffold/` 위에 덧씌웁니다. 문서, Supabase, Playwright, CI, 스크립트 이름은 Expo와 같아서 `/plan`, `/build`, `/release` 절차가 그대로입니다.
+- 공개값 접두사 `VITE_*`를 커밋 전 검사, CI, `CLAUDE.md`, PROCESS.md §8에 더했습니다.
+- `scripts/release.sh`: 웹 전용이면 `vite build`로 빌드하고, 대상을 주지 않으면 `db web`만 배포합니다.
+- `/release`, `/add-desktop`이 웹 전용 스택을 다룹니다.
+
+### UI 패턴 사전 (PROCESS.md §10-2)
+
+- `tools/atlas.mjs`: Atlas 저장소를 `tools/atlas.lock`의 커밋으로 `~/.product-factory/ui-pattern-atlas`에 받아 `search`, `list`, `show`, `copy`를 합니다. 사이트를 열지 않습니다.
+- `/plan`: 화면을 만들 때마다 요소별로 패턴을 골라 `design/references.md` `5. UI 패턴` 표(이유, 접근성 항목)와 `12` 화면 목록의 `패턴` 열에 남깁니다. 웹 전용은 목업에 Atlas 컴포넌트를 복사해 토큰과 unslop으로 고쳐 씁니다.
+- `/build`: UI·접근성 리뷰가 UI 패턴 표의 접근성 항목과 Atlas 출처 표기를 확인합니다.
+- `copy`는 파일마다 출처 머리말을 붙이고 `THIRD_PARTY_NOTICES.md`에 MIT 라이선스를 남깁니다. Atlas의 `design-style` 분류로 모양을 정하지 않습니다.
+
 ## 0.3.0 — 2026-12-06
 
 cueday v2를 만들면서 `/plan`과 `/build` 중간에 여러 번 멈췄습니다(브리프 승인, 비밀값 파일, worktree에 없는 `.env.dev`, 비용 승인, 덧붙인 범위 확인, Auto-fix 질문). 사람이 확인할 것을 `/plan` 앞뒤로 모으고, `/build`는 시작하면 끝날 때까지 묻지 않게 했습니다. 사람의 PR 검수 대신 자동 리뷰와 자동 머지 관문으로 dev에 합칩니다.

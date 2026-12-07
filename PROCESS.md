@@ -106,13 +106,21 @@
 
 ## 3. 기술 스택 (기본값)
 
+`/new-project`가 브리프의 플랫폼으로 둘 중 하나를 고릅니다. 나중에 바꾸려면 저장소를 새로 만들어야 하므로, 앱 계획이 조금이라도 있으면 Expo입니다.
+
+| 스택 | 언제 | 구성 |
+|---|---|---|
+| **Expo** (기본값) | iOS나 Android가 있을 때 | Expo(React Native) + Expo Router + TypeScript. iOS·Android·웹을 한 코드베이스로. 뼈대 `scaffold/` |
+| **웹 전용** | 웹만(또는 웹 + 데스크톱) | Vite + React + TypeScript + Tailwind CSS v4 + React Router, 정적 SPA. 테스트는 Vitest. 뼈대 `scaffold/` 위에 `scaffold-web/`을 덧씌움. UI 요소는 Atlas 컴포넌트 코드를 가져와 고쳐 씀(§10-2) |
+
+두 스택은 문서, `design/`, Supabase, Playwright, CI, 스크립트 이름(`web`, `build:web`, `typecheck`, `lint`, `test`, `e2e`, `e2e:screens`, `mockup:screens`)을 함께 쓰므로 `/plan`, `/build`, `/release` 절차가 같습니다. 아래 표는 두 스택 공통입니다(모바일 빌드·스토어 제출은 Expo만).
+
 | 영역 | 선택 | 무료 한도 메모 |
 |---|---|---|
-| 앱 | Expo(React Native) + Expo Router + TypeScript. iOS·Android·웹을 한 코드베이스로 | - |
-| 데스크톱 (선택) | Tauri로 Expo 웹 빌드를 감쌈. `/add-desktop` | 코드서명 인증서는 유료 → 사람 |
+| 데스크톱 (선택) | Tauri로 웹 빌드를 감쌈. `/add-desktop` | 코드서명 인증서는 유료 → 사람 |
 | 백엔드 | Supabase 무료 플랜(Postgres, Auth, Storage). 제품당 운영 프로젝트 1개 | 계정당 활성 무료 프로젝트 2개, DB 500MB, MAU 5만, 7일 무요청 시 일시정지 → keepalive |
 | 개발·QA DB | 로컬 Supabase(Docker, `supabase start`) | 0원 |
-| 웹 호스팅 | Cloudflare Pages (`expo export -p web` 결과물) | 정적 요청 무제한 |
+| 웹 호스팅 | Cloudflare Pages (`expo export -p web` 또는 `vite build` 결과물. 웹 전용은 `public/_redirects`로 SPA 경로 처리) | 정적 요청 무제한 |
 | 모바일 빌드 | QA는 네이티브 명령(`expo run:ios/android`). EAS Build는 심사 제출할 때만 | EAS 무료 월 30회(iOS 15회) |
 | 스토어 제출 | EAS Submit | - |
 | 로그 | Supabase `app_logs` 테이블, 30일 지나면 삭제 (pg_cron) | DB 500MB 안에서 |
@@ -144,7 +152,7 @@
 ├── docs/                    문서 규격 v3 (00~14)
 ├── design/
 │   ├── direction.md         승인된 디자인 방향 (unslop 5줄)
-│   ├── references.md        레퍼런스: 관련 서비스, 디자인 리소스, 가져올 패턴 (§10-1)
+│   ├── references.md        레퍼런스와 UI 패턴: 관련 서비스, 디자인 리소스, 가져올 패턴, Atlas 패턴 (§10-1, §10-2)
 │   ├── references/          사람이 모은 레퍼런스 스크린샷 (선택)
 │   ├── screens/             목업 기준 스크린샷 (QA 비교 기준)
 │   └── figma/links.md       /to-figma 결과 링크
@@ -155,6 +163,13 @@
 │   ├── constants/theme.ts   디자인 토큰
 │   ├── lib/                 supabase, logger, 데이터 계층
 │   └── mocks/               목업용 가짜 데이터
+│   (웹 전용 스택이면 src/ 는 아래 구조. 루트에 vite.config.ts, index.html, public/_redirects)
+│   ├── app/router.tsx       경로 (React Router)
+│   ├── pages/               화면
+│   ├── components/patterns/ Atlas에서 가져와 고친 컴포넌트 (출처 머리말 유지)
+│   ├── styles/theme.css     디자인 토큰 (Tailwind @theme)
+│   ├── lib/ mocks/          Expo와 같음
+├── THIRD_PARTY_NOTICES.md   가져온 코드의 라이선스 고지 (웹 전용, Atlas를 복사하면 생김)
 ├── supabase/                migrations/, seed.sql, config.toml 또는 config.jsonc (Supabase CLI 3.x)
 ├── e2e/                     Playwright 테스트 (FR 수용 기준과 연결)
 ├── scripts/                 env-check, build:preflight, env:link, release 등
@@ -191,12 +206,12 @@
 
 `/build`는 `feat/*`에서 아래를 모두 통과해야 PR을 올립니다. CI가 1~2를 한 번 더 돌립니다.
 
-1. 타입 검사, 린트, Jest 단위 테스트
+1. 타입 검사, 린트, 단위 테스트(Expo는 Jest, 웹 전용은 Vitest)
 2. Playwright: 웹 빌드에서 FR 수용 기준마다 테스트 1개 이상. 테스트 이름은 `tasks.md`에 미리 정한 이름(FR ID 포함)
 3. 화면 비교: 주요 화면을 데스크톱(1440)과 모바일(390) 웹으로 찍어 `design/screens/` 목업과 자동 비교(`npm run e2e:screens`, 화면마다 차이 비율). 기준(기본 2%)을 넘는 화면만 나란히 보고 판정. 앱 대상이면 iOS 시뮬레이터(`expo run:ios` 후 `xcrun simctl io booted screenshot`)도. Android는 시간이 되면 같은 방식
 4. 탐색 QA: 브라우저로 Use Case와 `01`의 여정 리허설 표(빈 상태, 오류, 경계)를 사람처럼 따라감. 테스트에 없는 문제를 찾으면 고치고 테스트를 더함
 5. 실제 백엔드 점검: `tasks.md` §0에 승인된 것만, 예산 안에서. 결과와 비용은 `06`에
-6. 관점별 리뷰(서브에이전트 병렬): 보안·비용(비밀값 노출, 무료 한도를 넘길 패턴, 남용), 계획 일치(FR, ADR, 상태 전이표), UI·접근성(디자인 방향, 390px), 테스트 커버리지. 지적을 막는 문제 / 고칠 것 / 참고로 나눠 받고, 막는 문제와 고칠 것은 고침
+6. 관점별 리뷰(서브에이전트 병렬): 보안·비용(비밀값 노출, 무료 한도를 넘길 패턴, 남용), 계획 일치(FR, ADR, 상태 전이표), UI·접근성(디자인 방향, 390px, `design/references.md` UI 패턴 표의 접근성 항목, Atlas 출처 표기), 테스트 커버리지. 지적을 막는 문제 / 고칠 것 / 참고로 나눠 받고, 막는 문제와 고칠 것은 고침
 
 실패하면 고치고 처음부터 다시 돌립니다. PR CI 실패도 횟수에 들어갑니다. 3회 안에 통과하지 못하면 `07-트러블슈팅.md`에 남기고 머지하지 않은 채 끝냅니다. 결과는 `13-QA.md`에 기록합니다.
 
@@ -219,7 +234,7 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 - 값은 로컬 `.env.dev`, `.env.prod`(필요하면 `.env.stage`)에만 둡니다. 모두 `.gitignore`. 커밋하는 것은 이름만 적은 `.env.example`.
 - 비밀번호 관리자(1Password, Bitwarden 등)에 `.env.prod`를 백업해 둡니다. 사람이 합니다.
 - **Claude는 `.env.*` 파일을 열지 않습니다.** 프로젝트 `.claude/settings.json`이 읽기를 막고, 값은 스크립트가 직접 읽습니다. 설정 여부는 `npm run env:check -- <dev|prod|stage>`로 이름과 설정 여부만 확인합니다.
-- 이름 규칙: 앱 번들에 들어가는 공개값은 `EXPO_PUBLIC_*`. 서버·배포 전용 비밀값은 그 밖의 이름. 커밋 전 검사(`scripts/check-public-env.mjs`)가 비밀값으로 보이는 이름이 `EXPO_PUBLIC_`로 시작하거나 코드에 하드코딩되면 막습니다.
+- 이름 규칙: 앱 번들에 들어가는 공개값은 Expo `EXPO_PUBLIC_*`, 웹 전용 `VITE_*`. 서버·배포 전용 비밀값은 그 밖의 이름. 커밋 전 검사(`scripts/check-public-env.mjs`)가 비밀값으로 보이는 이름이 공개값 접두사로 시작하거나 코드에 하드코딩되면 막습니다.
 - Edge Function 비밀값은 `supabase/functions/.env`에 둡니다(이름은 `supabase/functions/.env.example`). 같은 규칙으로 열지 않습니다.
 - git worktree에는 gitignore된 `.env.*`가 따라오지 않습니다. `npm run env:link`가 원본 checkout의 파일을 심볼릭 링크로 연결합니다(내용은 읽지 않음). `/plan`이 브랜치를 만들 때와 `/build` 시작 점검에서 실행합니다.
 - GitHub Secrets는 쓰지 않습니다. keepalive에 필요한 운영 Supabase URL과 anon key는 원래 앱에 공개되는 값이라 저장소 Variables에 둡니다.
@@ -230,7 +245,7 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 ## 9. 버전과 릴리스
 
 - SemVer. 1.0.0 정식 출시 전에는 `0.x`. 기능 추가는 minor, 수정은 patch.
-- 빌드 번호는 EAS 원격 버전(`appVersionSource: remote`, `autoIncrement`)이 올립니다.
+- 빌드 번호는 (Expo의 경우) EAS 원격 버전(`appVersionSource: remote`, `autoIncrement`)이 올립니다.
 - `CHANGELOG.md`와 `14-릴리스.md`는 dev에 합쳐진 PR 제목과 FR ID로 `/release`가 씁니다.
 - 태그 `vX.Y.Z`를 main에 붙입니다. 롤백은 이전 태그로 웹을 다시 배포하고, DB는 되돌리는 migration을 새로 추가합니다(운영 DB를 직접 고치지 않음).
 - `/release`는 이 Mac의 main 브랜치에서만 실행합니다.
@@ -239,10 +254,11 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 
 ## 10. 디자인
 
-- 목업은 Expo 화면 컴포넌트 + `src/mocks/`의 가짜 데이터로 만듭니다. `/build`는 가짜 데이터를 실제 데이터 연결로 바꿉니다.
+- 목업은 화면 컴포넌트(Expo 화면, 웹 전용은 `src/pages/`) + `src/mocks/`의 가짜 데이터로 만듭니다. `/build`는 가짜 데이터를 실제 데이터 연결로 바꿉니다.
 - 새 서비스를 만들 때(첫 회차) 디자인 방향을 정하기 전에 레퍼런스를 모읍니다(§10-1). 방향과 목업은 레퍼런스에서 가져올 패턴을 근거로 만듭니다.
 - 모든 UI 작업에 `unslop`을 적용합니다. 첫 회차에 사람이 방향을 승인하면 `design/direction.md`에 고정하고, 그다음부터는 묻지 않고 그 방향으로 적용합니다. 사람이 디자인을 다시 하자고 하면(예: "투박하다", "다른 앱들을 참고해 다시") 레퍼런스부터 다시 모으고 새 방향을 승인받습니다.
 - Figma는 선택입니다. `/to-figma`가 `figma:figma-generate-design`으로 옮기고 링크를 `design/figma/links.md`와 `12-UI-설계.md`에 남깁니다.
+- UI 요소(입력, 목록, 확인, 빈 상태 등)는 매번 새로 지어내지 않고 UI Pattern Atlas의 패턴에서 고릅니다(§10-2).
 - unslop은 CC BY 4.0입니다. 출처: Damir Sokolovsky, https://github.com/heydamir/unslop
 
 ### 10-1. 레퍼런스
@@ -271,3 +287,14 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 - **패턴을 가져오고, 화면을 베끼지 않습니다.** 정보 배치, 흐름, 상호작용, 밀도처럼 구조를 가져옵니다. 관련 서비스의 로고, 일러스트, 아이콘, 고유한 화면 구성은 옮기지 않습니다.
 - **사이트는 브라우저로 엽니다.** 위 사이트는 자동 수집(WebFetch)을 막거나 JS로만 그려집니다. 브라우저 도구(데스크톱 앱의 앱 안 브라우저 `mcp__Claude_Browser__*`, 또는 Claude in Chrome)로 엽니다. 봇 확인(CAPTCHA)은 넘기지 않고, 로그인이 필요한 곳은 쓰지 않습니다.
 - 사람이 직접 고른 레퍼런스(링크, 스크린샷)가 있으면 그것을 먼저 씁니다. 스크린샷은 `design/references/`에 둡니다.
+
+### 10-2. UI 패턴 사전 (UI Pattern Atlas)
+
+[UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)(ydj515, MIT)는 UI 패턴 594개를 한국어로 정리한 사전입니다. 패턴마다 언제 쓰나 / 쓰지 말아야 하나, 대안, 접근성 항목이 있고, 상당수는 React 컴포넌트 코드가 있습니다.
+
+- **모든 제품이 씁니다.** `/plan`이 화면을 만들 때마다(회차 상관없이) 화면 요소마다 패턴을 고르고 `design/references.md` `5. UI 패턴` 표와 `12` 화면 목록의 `패턴` 열에 남깁니다. `/build`가 목업에 없던 요소를 더할 때도 같습니다.
+- **접근성 항목은 QA 점검표입니다.** `/build`의 UI·접근성 리뷰가 표의 항목을 화면마다 확인합니다.
+- **코드는 웹 전용 스택만 가져옵니다.** Atlas 컴포넌트는 React DOM용이라 Expo(React Native)에서는 돌지 않습니다. Expo는 동작과 접근성 항목을 보고 직접 구현합니다. 웹 전용은 `tools/atlas.mjs copy <slug> src/components/patterns`로 가져와 `design/direction.md` 토큰과 unslop으로 모양을 고칩니다. 동작과 접근성(포커스, 키보드, ARIA)은 바꾸지 않습니다.
+- **출처 표기.** `copy`가 파일마다 출처 머리말(패턴 링크, 저작권, 원본 커밋)을 붙이고 제품 저장소의 `THIRD_PARTY_NOTICES.md`에 MIT 라이선스 전문을 한 번 남깁니다. 둘 다 지우지 않습니다.
+- **모양은 Atlas에서 가져오지 않습니다.** `design-style` 분류(글래스모피즘, 뉴모피즘 등)는 쓰지 않습니다. 모양은 레퍼런스(§10-1)와 `design/direction.md`가 정합니다. `dark-patterns` 분류는 피할 것을 확인하는 데만 씁니다.
+- **고정 커밋으로 로컬에서 읽습니다.** `tools/atlas.mjs`가 저장소를 `~/.product-factory/ui-pattern-atlas`에 `tools/atlas.lock`의 커밋으로 받아 두고 `search`, `list`, `show`, `copy`를 합니다. 사이트를 브라우저로 열 필요가 없습니다. Atlas를 새 커밋으로 올릴 때는 플러그인에서 `atlas.lock`을 바꾸고 릴리스합니다.

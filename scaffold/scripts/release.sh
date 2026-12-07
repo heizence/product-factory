@@ -7,7 +7,10 @@ set -euo pipefail
 ENV=prod
 if [[ "${1:-}" == "--env" ]]; then ENV="$2"; shift 2; fi
 TARGETS=("$@")
-[[ ${#TARGETS[@]} -eq 0 ]] && TARGETS=(db web ios android)
+# 대상을 주지 않으면: Expo는 db web ios android, 웹 전용(vite.config.ts)은 db web
+if [[ ${#TARGETS[@]} -eq 0 ]]; then
+  if [[ -f vite.config.ts ]]; then TARGETS=(db web); else TARGETS=(db web ios android); fi
+fi
 has() { local t; for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done; return 1; }
 
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
@@ -20,7 +23,6 @@ source ".env.$ENV"; set +a
 
 step() { echo; echo "▶ $*"; }
 
-if has db || has web || has ios || has android; then :; fi
 
 if has db; then
   step "DB migration ($ENV)"
@@ -31,7 +33,7 @@ fi
 if has web; then
   step "웹 빌드와 배포 ($ENV)"
   rm -rf dist
-  npx expo export -p web
+  if [[ -f vite.config.ts ]]; then npx vite build; else npx expo export -p web; fi
   PAGES_BRANCH=$([[ "$ENV" == prod ]] && echo main || echo "$ENV")
   npx wrangler pages deploy dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch "$PAGES_BRANCH" --commit-dirty=false
 fi

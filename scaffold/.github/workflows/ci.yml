@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test -- --ci
+      - run: npm test
 
       # E2E 는 로컬 Supabase(Docker)로 돌린다. 비밀값이 필요 없다.
       - uses: supabase/setup-cli@v1
@@ -35,9 +35,12 @@ jobs:
         run: |
           eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
           {
-            echo "EXPO_PUBLIC_SUPABASE_URL=$API_URL"
-            echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
-            echo "EXPO_PUBLIC_APP_ENV=dev"
+            # 두 스택의 공개값 접두사를 모두 쓴다 (Expo: EXPO_PUBLIC_, 웹: VITE_)
+            for p in EXPO_PUBLIC VITE; do
+              echo "${p}_SUPABASE_URL=$API_URL"
+              echo "${p}_SUPABASE_ANON_KEY=$ANON_KEY"
+              echo "${p}_APP_ENV=dev"
+            done
           } > .env.dev
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e

@@ -1,6 +1,6 @@
 {
   "name": "product-factory",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "아이디어부터 스토어 심사 제출까지, 초기 제품(사용자 1만 명 이하)을 0원 인프라로 만드는 개발 프로세스. /idea /new-project /plan /build /revise /release /to-figma /add-stage /add-desktop",
   "author": { "name": "heizence", "url": "https://github.com/heizence" },
   "homepage": "https://github.com/heizence/product-factory",

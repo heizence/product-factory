@@ -1,6 +1,6 @@
 ---
 name: plan
-description: 아이디어 브리프로 기획을 확정한다. 기획 인터뷰(grill-me 방식), 기능 요구사항(FR, 수용 기준), Use Case 여정 리허설, NFR, 기술 검토(ADR, 상태 전이표, 비용·남용 시나리오), 기술 스파이크, 화면 목록, 레퍼런스 수집, 디자인 방향, 목업(Expo 화면 + 가짜 데이터, unslop)과 클릭 리허설, 독립 계획 리뷰, 작업 분해(tasks.md: 테스트 이름, §0 사전 승인 표), 빌드 시작 점검까지 한다. 사람에게는 시작·중간·끝 세 번만 묻는다. "/plan", "/plan <추가할 기능 설명>"으로 쓴다.
+description: 아이디어 브리프로 기획을 확정한다. 기획 인터뷰(grill-me 방식), 기능 요구사항(FR, 수용 기준), Use Case 여정 리허설, NFR, 기술 검토(ADR, 상태 전이표, 비용·남용 시나리오), 기술 스파이크, 화면 목록, UI 패턴 고르기(UI Pattern Atlas), 레퍼런스 수집, 디자인 방향, 목업(화면 + 가짜 데이터, unslop)과 클릭 리허설, 독립 계획 리뷰, 작업 분해(tasks.md: 테스트 이름, §0 사전 승인 표), 빌드 시작 점검까지 한다. 사람에게는 시작·중간·끝 세 번만 묻는다. "/plan", "/plan <추가할 기능 설명>"으로 쓴다.
 disable-model-invocation: true
 ---
 
@@ -59,6 +59,10 @@ disable-model-invocation: true
    - 실험 코드는 임시 폴더(scratchpad)에 두고 `src/`에 넣지 않는다. 결과만 02 `스파이크` 표(질문, 방법, 결과, 계획에 미친 영향)에 남긴다.
    - 돈이 드는 실험은 창구 ①에서 받은 예산 안에서만 한다. 예산이 없으면 하지 않고 `tasks.md` §0에 `/build` 점검으로 넣는다.
 7. **화면 목록 (12).** FR마다 필요한 화면을 SCR ID로 정하고 화면 흐름(Mermaid)을 그린다. 여정 리허설의 빈 상태·오류 칸마다 어느 화면의 어떤 상태인지 적는다.
+   - **UI 패턴 고르기.** 회차와 상관없이 새로 만드는 화면마다 한다. 화면의 요소(입력, 목록, 확인, 빈 상태, 오류, 로딩, 완료 등)마다 UI Pattern Atlas에서 패턴을 고른다. 규칙은 PROCESS.md §10-2.
+     - `<atlas>`는 이 스킬 폴더 기준 `../../tools/atlas.mjs`의 절대 경로다. 제품 저장소 루트에서 실행한다. `node <atlas> search <단어>`로 찾고 `show <slug>`로 언제 쓰나/쓰지 말아야 하나, 대안, 접근성 항목을 읽는다. 사이트를 열지 않는다(고정 커밋을 로컬에서 읽는다).
+     - 쓰지 말아야 할 때에 해당하면 대안을 고른다. `dark-patterns` 분류는 피할 것을 확인하는 데만 쓴다. `design-style` 분류는 쓰지 않는다(모양은 `design/direction.md`가 정한다).
+     - `design/references.md` `UI 패턴` 표에 화면, 요소, 패턴(slug와 링크), 고른 이유, 접근성 항목을 쓰고, `12` 화면 목록의 `패턴` 열에 slug를 적는다. 접근성 항목은 `/build` UI·접근성 리뷰의 점검표가 된다.
 8. **레퍼런스 수집.** 새 서비스를 만들 때(첫 회차)와 사람이 디자인을 다시 하자고 했을 때만 한다. 화면을 더할 때는 하지 않는다. 단, 기존 기능이나 레퍼런스에 없는 새로운 패턴이 필요한 화면이면 그 패턴만 찾아 `design/references.md`에 덧붙인다. 규칙과 사이트 목록은 PROCESS.md §10-1.
    - 관련 서비스 6~10개(브리프 `3-1`에서 고르기)와 디자인 리소스 6~10개를 브라우저 도구로 연다(WebFetch는 대부분 막힘). 사람이 준 링크나 `design/references/`의 스크린샷이 있으면 먼저 본다.
    - 디자인 리소스는 무료이고 공개 라이선스(CC0, CC BY, MIT 등)가 명시된 것만 고른다. 라이선스는 리소스 페이지에서 직접 확인한다.
@@ -72,9 +76,11 @@ disable-model-invocation: true
 
 ### 목업과 검증
 
-10. **목업.** 화면마다 `src/app/`에 Expo Router 화면 컴포넌트를 만들고 데이터는 `src/mocks/`의 가짜 데이터로 채운다. 그럴듯한 실제 값을 쓴다(빈 lorem ipsum 금지). 색·글꼴·간격 토큰은 `src/constants/theme.ts`에 둔다.
+10. **목업.** 화면마다 화면 컴포넌트를 만들고 데이터는 `src/mocks/`의 가짜 데이터로 채운다. 그럴듯한 실제 값을 쓴다(빈 lorem ipsum 금지).
+    - Expo: `src/app/`에 Expo Router 화면. 색·글꼴·간격 토큰은 `src/constants/theme.ts`. Atlas 코드는 웹(React DOM)용이라 가져오지 않고, 고른 패턴의 동작과 접근성 항목을 React Native로 구현한다.
+    - 웹 전용: `src/pages/`에 화면, `src/app/router.tsx`에 경로. 토큰은 `src/styles/theme.css`의 `@theme`. 7단계에서 고른 패턴 중 컴포넌트 코드가 있는 것은 `node <atlas> copy <slug> src/components/patterns`로 가져와(출처 머리말과 `THIRD_PARTY_NOTICES.md`가 함께 생긴다) 토큰과 unslop으로 고쳐 쓴다. 동작과 접근성(포커스, 키보드, ARIA)은 바꾸지 않는다. 규칙은 `src/components/patterns/README.md`.
     - `unslop`을 `design/direction.md` 방향으로 적용한다. 방향은 이미 승인됐으므로 다시 묻지 않는다.
-    - `design/references.md`에 적은 화면별 패턴을 반영한다. 반영하지 못한 패턴은 이유를 그 문서에 적는다.
+    - `design/references.md`에 적은 화면별 패턴(레퍼런스와 UI 패턴)을 반영한다. 반영하지 못한 패턴은 이유를 그 문서에 적는다.
     - 빈 상태·오류 상태도 목업으로 만든다(가짜 데이터를 바꿔 볼 수 있게).
     - 화면을 더하면 `e2e/screens.ts`의 화면 목록을 고친 뒤 `npm run mockup:screens`로 기준 스크린샷을 만든다. 데스크톱(1440)은 `design/screens/SCR-NNN.web.png`, 모바일(390)은 `SCR-NNN.mobile.png`. iOS는 `npm run ios` 후 `xcrun simctl io booted screenshot design/screens/SCR-NNN.ios.png`. 이 파일들이 QA 비교 기준이다.
 11. **목업 클릭 리허설.** `npm run web`으로 띄우고 브라우저 도구로 Use Case를 실제로 눌러 본다. 1440과 390 너비 모두. 여정 리허설 표의 빈 상태·오류·경계를 목업 데이터로 재현해 화면이 있는지 확인한다. 줄바꿈, 넘침, 막다른 화면, 빠진 상태는 바로 고치고 기준 스크린샷을 다시 만든다.
@@ -108,3 +114,4 @@ disable-model-invocation: true
 - 레퍼런스의 로고, 일러스트, 아이콘, 화면을 그대로 옮기지 않는다.
 - 유료, 회원 전용, 라이선스 표시가 없거나 독자 라이선스인 디자인 리소스는 레퍼런스로 쓰지 않는다.
 - 레퍼런스 사이트의 봇 확인(CAPTCHA)을 넘기거나 로그인하지 않는다.
+- Atlas 코드를 출처 머리말 없이 복사하거나 `THIRD_PARTY_NOTICES.md`를 지우지 않는다. Atlas의 `design-style` 분류로 모양을 정하지 않는다.
