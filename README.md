@@ -2,7 +2,7 @@
 
 **아이디어부터 스토어 심사 제출까지, 초기 제품을 0원 인프라로 만드는 Claude Code 개발 프로세스**
 
-**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. Expo(iOS·Android·웹) + Supabase + Cloudflare Pages 무료 플랜을 기본 스택으로 쓰고, 웹만 만드는 제품은 웹 전용 스택(Vite + React + Tailwind)을 고를 수 있습니다. UI 요소는 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)의 패턴에서 고릅니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
+**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. 웹은 웹 전용 스택(Vite + React + Tailwind), 모바일 앱은 Expo(iOS·Android)를 쓰고, 백엔드와 호스팅은 Supabase + Cloudflare Pages 무료 플랜입니다. UI 요소는 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)의 패턴에서 고릅니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
 
 ---
 

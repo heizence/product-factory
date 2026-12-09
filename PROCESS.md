@@ -106,11 +106,11 @@
 
 ## 3. 기술 스택 (기본값)
 
-`/new-project`가 브리프의 플랫폼으로 둘 중 하나를 고릅니다. 나중에 바꾸려면 저장소를 새로 만들어야 하므로, 앱 계획이 조금이라도 있으면 Expo입니다.
+`/new-project`가 브리프에 적힌 **지금 만드는** 플랫폼으로 둘 중 하나를 고릅니다. 웹은 웹 전용 스택, 모바일 앱(iOS·Android)은 Expo입니다. "나중에 앱으로 낼 수도 있다"는 가능성만으로 Expo를 고르지 않습니다. 웹 전용으로 만든 제품에 앱이 필요해지면 그때 스택을 바꿉니다(§3-2).
 
 | 스택 | 언제 | 구성 |
 |---|---|---|
-| **Expo** (기본값) | iOS나 Android가 있을 때 | Expo(React Native) + Expo Router + TypeScript. iOS·Android·웹을 한 코드베이스로. 뼈대 `scaffold/` |
+| **Expo** | iOS나 Android가 있을 때 | Expo(React Native) + Expo Router + TypeScript. iOS·Android·웹을 한 코드베이스로. 뼈대 `scaffold/` |
 | **웹 전용** | 웹만(또는 웹 + 데스크톱) | Vite + React + TypeScript + Tailwind CSS v4 + React Router, 정적 SPA. 테스트는 Vitest. 뼈대 `scaffold/` 위에 `scaffold-web/`을 덧씌움. UI 요소는 Atlas 컴포넌트 코드를 가져와 고쳐 씀(§10-2) |
 
 두 스택은 문서, `design/`, Supabase, Playwright, CI, 스크립트 이름(`web`, `build:web`, `typecheck`, `lint`, `test`, `e2e`, `e2e:screens`, `mockup:screens`)을 함께 쓰므로 `/plan`, `/build`, `/release` 절차가 같습니다. 아래 표는 두 스택 공통입니다(모바일 빌드·스토어 제출은 Expo만).
@@ -138,6 +138,16 @@
 - 무거운 연산, AI·LLM 호출 → 호출 비용이 사용자 수에 비례
 - 외부 API 연동, 푸시 알림, 위치·카메라 등 민감 권한
 - 개인정보·민감정보 저장 (스토어 심사의 개인정보 항목과 연결)
+
+### 3-2. 스택 바꾸기
+
+플랫폼이 바뀌어 스택이 맞지 않게 되면(웹만 만드는데 Expo로 시작한 제품, 웹 전용으로 시작했는데 앱이 필요해진 제품) 저장소를 새로 만들지 않고 같은 저장소에서 옮깁니다.
+
+- `/revise`의 "기술 결정 변경"으로 다룹니다. 새 ADR(대안, 옮기는 범위, 감수한 것)을 쓰고 결정 묶음으로 한 번 묻습니다.
+- **기능은 그대로 옮깁니다.** 이전 작업에 기능 변경을 섞지 않습니다. 기존 e2e와 단위 테스트가 "예전과 똑같이 동작한다"의 기준이므로, 테스트는 선택자 정도만 고치고 기대값은 바꾸지 않습니다. 미뤄 둔 기능 의견은 이전이 dev에 머지된 뒤 다음 `/revise`로 합니다.
+- 그대로 쓰는 것: 문서, `design/`, `supabase/`, `scripts/`, `e2e/`, 스크립트 이름, 플랫폼과 무관한 `src/lib`(로직·저장·API 클라이언트). 새로 쓰는 것: 화면과 컴포넌트, 라우팅, 공개값 접두사(`EXPO_PUBLIC_*` ↔ `VITE_*`), 단위 테스트 실행기(Jest ↔ Vitest).
+- 브라우저 저장소 키(localStorage, IndexedDB 이름)는 바꾸지 않아 사용자 데이터가 이어지게 합니다. 바꿔야 하면 읽어 옮기는 코드와 테스트를 함께 둡니다.
+- 웹 전용으로 옮길 때의 파일 단위 절차는 `scaffold-web/STACK.md`의 "기존 Expo 저장소를 옮길 때"를 따릅니다.
 
 ---
 

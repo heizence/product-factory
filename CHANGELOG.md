@@ -13,6 +13,12 @@ Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugi
 - 공개값 접두사 `VITE_*`를 커밋 전 검사, CI, `CLAUDE.md`, PROCESS.md §8에 더했습니다.
 - `scripts/release.sh`: 웹 전용이면 `vite build`로 빌드하고, 대상을 주지 않으면 `db web`만 배포합니다.
 - `/release`, `/add-desktop`이 웹 전용 스택을 다룹니다.
+- 스택은 지금 만드는 플랫폼으로 고릅니다. 웹은 웹 전용, 모바일 앱은 Expo. "나중에 앱으로 낼 수도 있다"는 가능성만으로 Expo를 고르지 않고, 브리프에 플랫폼이 없으면 추천 없이 묻습니다(PROCESS.md §3, `/new-project`).
+- PROCESS.md §3-2 스택 바꾸기: 저장소를 새로 만들지 않고 같은 저장소에서 옮깁니다. `/revise`의 기술 결정 변경으로 다루고, 기능 변경과 섞지 않으며, 테스트 기대값과 브라우저 저장소 키를 유지합니다. 웹 전용으로 옮기는 파일 단위 절차는 `scaffold-web/STACK.md`.
+
+### 기존 제품 저장소에 적용하기
+
+웹만 만드는데 Expo로 시작한 저장소(예: cueday)는 `/revise`로 웹 전용 스택 이전을 요청합니다. 절차는 `scaffold-web/STACK.md` "기존 Expo 저장소를 옮길 때"입니다.
 
 ### UI 패턴 사전 (PROCESS.md §10-2)
 
