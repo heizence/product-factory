@@ -39,6 +39,12 @@ Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugi
 - 웹 개발 서버를 8081 포트로 고정했습니다(Edge Function 로컬 CORS와 맞춤).
 - 웹 화면 경로를 문서와 뼈대 모두 `src/app/pages/`로 맞췄습니다.
 
+### 앱 운영 빌드의 공개값
+
+- EAS 클라우드 빌드는 로컬 셸 변수와 gitignore된 `.env.*`를 받지 않습니다([Expo 문서](https://docs.expo.dev/eas/environment-variables/faq/)). 그래서 지금까지의 `release.sh`로 만든 스토어 빌드에는 Supabase URL과 anon key가 비어 들어갈 수 있었습니다.
+- `scripts/release.sh`가 앱 빌드 직전에 `EXPO_PUBLIC_*` 공개값만 `eas env:set`으로 EAS 환경변수(plaintext, prod `production`, stage `preview`)에 올립니다. 비밀값은 올리지 않습니다. 값이 비어 있으면 빌드 전에 멈춥니다.
+- `eas.json` build profile에 `environment`를 적었고, `08-환경설정.md` §4에 `eas init`(EAS 프로젝트 연결)을 더했습니다.
+
 ### UI 패턴 사전 (PROCESS.md §10-2)
 
 - `tools/atlas.mjs`: Atlas 저장소를 `tools/atlas.lock`의 커밋으로 `~/.product-factory/ui-pattern-atlas`에 받아 `search`, `list`, `show`, `copy`를 합니다. 사이트를 열지 않습니다.

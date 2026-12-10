@@ -50,6 +50,18 @@ has android && APP_PLATFORMS+=(android)
 if [[ ${#APP_PLATFORMS[@]} -gt 0 ]]; then
   PROFILE=$([[ "$ENV" == prod ]] && echo production || echo preview)
   PLATFORM=$([[ ${#APP_PLATFORMS[@]} -eq 2 ]] && echo all || echo "${APP_PLATFORMS[0]}")
+  # EAS 클라우드 빌드는 이 셸의 환경변수도, gitignore 된 .env.* 도 받지 않는다(Expo 서버에 있는 값만 씀).
+  # 앱 번들에 들어갈 공개값(EXPO_PUBLIC_*)만 EAS 환경변수(plaintext)로 올린다. 비밀값은 올리지 않는다.
+  # EXPO_PUBLIC_APP_ENV 는 eas.json 의 build profile env 가 정하므로 올리지 않는다.
+  EAS_ENV=$PROFILE # eas.json 의 build profile "environment" 와 같다 (production | preview)
+  step "EAS 환경변수에 공개값 반영 ($EAS_ENV)"
+  for name in $(grep -oE '^EXPO_PUBLIC_[A-Z0-9_]+' .env.example | sort -u); do
+    [[ "$name" == EXPO_PUBLIC_APP_ENV ]] && continue
+    if [[ -z "${!name:-}" ]]; then echo "✗ $name 이 .env.$ENV 에 비어 있습니다"; exit 1; fi
+    (cd "$APP_DIR" && npx eas-cli env:set --environment "$EAS_ENV" --name "$name" --value "${!name}" --visibility plaintext --non-interactive >/dev/null)
+    echo "  ✓ $name"
+  done
+
   step "EAS 빌드 ($PROFILE, $PLATFORM)$([[ "$ENV" == prod ]] && echo ' + 심사 제출')"
   if [[ "$ENV" == prod ]]; then
     (cd "$APP_DIR" && npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --auto-submit)

@@ -22,7 +22,7 @@
 - **공개값.** `.env.*`에는 웹 이름(`VITE_*`)으로 값을 한 번만 넣습니다. 앱이 읽는 `EXPO_PUBLIC_*`는 `env.append`의 별칭 줄(`EXPO_PUBLIC_SUPABASE_URL=${VITE_SUPABASE_URL}`)이 가리킵니다. npm 스크립트의 `dotenv`와 `scripts/release.sh`(`source`)가 `${...}`를 펼칩니다. `npm run env:check`는 별칭 줄이 있는지도 확인합니다.
 - **버전.** 제품 버전은 루트 `package.json` 하나입니다. `mobile/app.config.ts`가 `../package.json`에서 읽습니다.
 - **QA.** Playwright e2e와 화면 비교는 웹을 봅니다. 앱은 단위 테스트(Jest)와 iOS 시뮬레이터 화면(`npm run ios` 후 `xcrun simctl io booted screenshot`)으로 봅니다.
-- **배포.** `scripts/release.sh`가 `mobile/eas.json`을 보고 EAS 명령을 `mobile/`에서 실행합니다. 기본 대상은 `db web ios android`입니다.
+- **배포.** `scripts/release.sh`가 `mobile/eas.json`을 보고 EAS 명령을 `mobile/`에서 실행합니다. 기본 대상은 `db web ios android`입니다. 빌드 직전에 `EXPO_PUBLIC_*` 값(별칭이 펼쳐진 값)을 EAS 환경변수로 올립니다. EAS 클라우드 빌드는 로컬 `.env.*`를 받지 않기 때문입니다.
 
 ## 웹 저장소에 앱 더하기
 

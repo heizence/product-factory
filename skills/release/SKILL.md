@@ -34,7 +34,7 @@ disable-model-invocation: true
 6. **배포.** main에서 `scripts/release.sh <대상들>`을 실행한다. 스크립트가 `.env.prod`를 직접 읽는다. Claude는 파일을 열지 않는다. 순서:
    1. 운영 DB migration (`supabase db push`)
    2. 웹 (`vite build` → `wrangler pages deploy`)
-   3. 앱 (`eas build --profile production --auto-submit`, 웹 + 앱이면 `mobile/`에서)
+   3. 앱: `EXPO_PUBLIC_*` 공개값을 EAS 환경변수로 올린 뒤(클라우드 빌드는 `.env.prod`를 받지 않음) `eas build --profile production --auto-submit`. 웹 + 앱이면 `mobile/`에서
    4. 데스크톱 (`/add-desktop`을 했을 때만)
    한 단계가 실패하면 다음 단계로 가지 않고 멈춘다. DB migration이 성공한 뒤 웹 배포가 실패했으면 그 상태를 정확히 알린다.
 7. **기록.** `docs/14-릴리스.md`의 결과 표(웹 URL, EAS 빌드 링크, 심사 상태)를 채우고 README의 버전을 고친다. main에 `docs: vX.Y.Z 릴리스 기록` 커밋, 그리고 dev에도 반영(`git checkout dev && git merge main`).

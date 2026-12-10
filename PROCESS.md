@@ -252,6 +252,7 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 - 이름 규칙: 번들에 들어가는 공개값은 웹 `VITE_*`, 앱 `EXPO_PUBLIC_*`. 웹 + 앱이면 값은 `VITE_*`에 한 번만 넣고, `EXPO_PUBLIC_*`는 `.env.*` 안에서 `${VITE_...}`를 가리키는 별칭 줄로 둡니다(`scaffold-expo/STACK.md`). 서버·배포 전용 비밀값은 그 밖의 이름. 커밋 전 검사(`scripts/check-public-env.mjs`)가 비밀값으로 보이는 이름이 공개값 접두사로 시작하거나 코드에 하드코딩되면 막습니다.
 - Edge Function 비밀값은 `supabase/functions/.env`에 둡니다(이름은 `supabase/functions/.env.example`). 같은 규칙으로 열지 않습니다.
 - git worktree에는 gitignore된 `.env.*`가 따라오지 않습니다. `npm run env:link`가 원본 checkout의 파일을 심볼릭 링크로 연결합니다(내용은 읽지 않음). `/plan`이 브랜치를 만들 때와 `/build` 시작 점검에서 실행합니다.
+- EAS 클라우드 빌드는 로컬 셸 변수와 gitignore된 `.env.*`를 받지 않습니다. 그래서 `scripts/release.sh`가 앱 빌드 직전에 `EXPO_PUBLIC_*` 공개값만 EAS 환경변수(plaintext, prod는 `production`, stage는 `preview`)로 올립니다. 비밀값은 EAS에 올리지 않습니다(`eas env:push`로 파일째 올리지 않음).
 - GitHub Secrets는 쓰지 않습니다. keepalive에 필요한 운영 Supabase URL과 anon key는 원래 앱에 공개되는 값이라 저장소 Variables에 둡니다.
 - 협업자가 생기거나 무인 배포가 필요해지면 `.env.prod`를 GitHub Environment로 옮깁니다.
 
