@@ -2,16 +2,16 @@
 
 **아이디어부터 스토어 심사 제출까지, 초기 제품을 0원 인프라로 만드는 Claude Code 개발 프로세스**
 
-**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. Expo(iOS·Android·웹) + Supabase + Cloudflare Pages 무료 플랜을 기본 스택으로 씁니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
+**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. `/plan`이 처음에 지금 만드는 플랫폼(웹, 앱, 데스크톱)을 묻고 그에 맞게 저장소를 셋팅합니다. 웹은 Vite + React + Tailwind, 앱은 Expo(iOS·Android), 둘 다면 웹은 루트·앱은 `mobile/`에 따로 두고, 백엔드와 호스팅은 Supabase + Cloudflare Pages 무료 플랜입니다. UI 요소는 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)의 패턴에서 고릅니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
 
 ---
 
 ## 흐름
 
 ```
-(사람) 아이디어 브리프   ← /idea: 시장 조사 + 질문으로 도움
-/plan    ① 기획 인터뷰 → 기능(FR)·여정 리허설·기술 검토·스파이크·레퍼런스
-         ② 결정 묶음(ADR, 디자인 방향, 가정) → 목업·클릭 리허설·계획 리뷰·작업 분해
+/plan    시장 조사 → ① 기획 인터뷰(아이디어, 플랫폼, 기획) → 브리프 → 저장소 셋팅
+         → 기능(FR)·여정 리허설·기술 검토·스파이크·레퍼런스
+         ② 결정 묶음(브리프 요약, ADR, 디자인 방향, 가정) → 목업·클릭 리허설·계획 리뷰·작업 분해
          ③ 빌드 준비(키, 사전 승인 표)          ← 사람에게 묻는 것은 이 세 번뿐
 (사람) /build 실행이 곧 계획과 사전 승인
 /build   개발 → QA·탐색 QA·관점별 리뷰 → 자동 수정(최대 3회) → PR → CI → dev 자동 머지
@@ -47,9 +47,8 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 
 | 명령 | 하는 일 | 사람이 하는 것 |
 |---|---|---|
-| `/idea` | 시장 조사와 질문으로 아이디어 브리프 초안 작성 | 모든 답과 승인 |
-| `/new-project <이름>` | 비공개 저장소, Expo 앱, 문서 v3, Supabase, CI, 브랜치 보호 | 식별자 확인 |
-| `/plan` | 기능 정의, 기술 결정, 레퍼런스 수집, 목업, unslop, tasks.md | 기술 결정, 디자인 방향 승인(첫 회차, 다시 할 때), 계획 검토 |
+| `/new-project <이름>` | 플랫폼에 맞는 저장소 셋팅(웹 / 앱 / 웹 + 앱), 문서 v3, Supabase, CI, 브랜치 보호. 보통은 `/plan` 첫 회차가 실행 | 플랫폼, 식별자 확인 |
+| `/plan` | 시장 조사, 아이디어 구체화, 플랫폼 결정과 저장소 셋팅(첫 회차), 기능 정의, 기술 결정, 레퍼런스 수집, UI 패턴 고르기(Atlas), 목업, unslop, tasks.md | 아이디어와 플랫폼 답, 기술 결정, 디자인 방향 승인(첫 회차, 다시 할 때), 계획 검토 |
 | `/build` | 개발, 로컬 QA(웹·iOS 시뮬레이터), PR | 실행 = 계획 승인 |
 | `/revise` | dev를 써 본 의견을 필요한 단계부터 다시 반영하고 자동 머지 | 의견 |
 | `/release` | 버전, CHANGELOG, 릴리스 PR, 배포, 심사 제출 | 최종 확인, `.env.prod` 값 |
@@ -62,10 +61,13 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 | 경로 | 내용 |
 |---|---|
 | `.claude-plugin/` | 플러그인·마켓플레이스 정의 |
-| `skills/` | 명령 9개 |
+| `skills/` | 명령 8개 |
 | `PROCESS.md` | 모든 명령이 따르는 공통 규칙의 원본 |
 | `standard/DOC-STANDARD.md` | 문서 규격 v3 ([doc-templates v2](https://github.com/heizence/doc-templates) 확장) |
-| `scaffold/` | 새 제품 저장소 뼈대 (문서 00~14, 디자인 폴더, Supabase, CI, 스크립트) |
+| `scaffold/` | 새 제품 저장소 뼈대의 공통 부분 (문서 00~14, 디자인 폴더, Supabase, CI, 스크립트) |
+| `scaffold-web/` | 웹(Vite + React + Tailwind) 부분. 루트에 덧씌움 |
+| `scaffold-expo/` | 앱(Expo) 부분. 앱만이면 루트, 웹 + 앱이면 `mobile/` |
+| `tools/atlas.mjs` | UI Pattern Atlas 패턴 검색·보기·복사. 고정 커밋은 `tools/atlas.lock` |
 
 ## 비용
 
@@ -80,6 +82,7 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 
 - 디자인 단계는 [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0)을 사용합니다. unslop은 이 저장소에 포함되지 않고 별도로 설치합니다.
 - 문서 규격은 [heizence/doc-templates](https://github.com/heizence/doc-templates) v2를 확장했습니다.
+- UI 패턴은 [UI Pattern Atlas](https://github.com/ydj515/ui-pattern-atlas) by ydj515 (MIT)를 사전으로 씁니다. 이 저장소에 포함되지 않고 `tools/atlas.mjs`가 고정 커밋으로 받아 읽습니다. 웹에 복사한 코드는 출처 머리말과 `THIRD_PARTY_NOTICES.md`로 표기합니다.
 
 ## 라이선스
 

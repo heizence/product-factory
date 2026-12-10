@@ -1,0 +1,10 @@
+{
+  "stack": "web",
+  "remove": [
+    "src/App.tsx",
+    "src/App.css",
+    "src/assets/react.svg",
+    "public/vite.svg",
+    "public/icons.svg"
+  ]
+}

@@ -1,6 +1,6 @@
 # 레퍼런스
 
-`/plan`이 새 서비스를 만들 때와 디자인을 다시 할 때 씁니다(PROCESS.md §10-1). 화면을 더할 때는 새로운 패턴이 필요할 때만 덧붙입니다. 디자인 방향(`direction.md`)과 목업의 근거입니다. 화면은 베끼지 않고 패턴만 가져옵니다.
+`/plan`이 새 서비스를 만들 때와 디자인을 다시 할 때 씁니다(PROCESS.md §10-1). 화면을 더할 때는 새로운 패턴이 필요할 때만 덧붙입니다. 단, `5. UI 패턴`은 화면을 만들 때마다 씁니다(§10-2). 디자인 방향(`direction.md`)과 목업의 근거입니다. 화면은 베끼지 않고 패턴만 가져옵니다.
 
 - **본 날짜 :** {YYYY-MM-DD}
 
@@ -29,3 +29,12 @@
 ## 4. 가져오지 않을 것
 
 - {예: 과한 게이미피케이션 배지. 방향의 Character와 맞지 않음}
+
+## 5. UI 패턴
+
+> 화면 요소마다 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)(MIT, 고정 커밋은 플러그인 `tools/atlas.lock`)에서 고른 패턴. `/plan`이 화면을 만들 때마다 쓰고, `/build`가 목업에 없던 요소를 더할 때 덧붙입니다. 접근성 항목은 `/build` UI·접근성 리뷰의 점검표입니다. 모양은 `direction.md`가 정하므로 Atlas의 `design-style` 분류는 쓰지 않습니다.
+
+| 화면 | 요소 | 패턴 | 고른 이유 (쓰지 말아야 할 때와 대안 확인) | 접근성 항목 | 코드 |
+|---|---|---|---|---|---|
+| SCR-001 | {예: 삭제 확인} | [modal-dialog](https://ui-pattern-atlas.pages.dev/patterns/modal-dialog) | {예: 되돌릴 수 없는 삭제. 단순 안내가 아니므로 토스트가 아님} | {예: 포커스 가둠, Esc로 닫힘, 닫히면 연 버튼으로 포커스, 취소 버튼에 첫 포커스} | {웹: `src/components/patterns/modal-dialog/` / 앱: 직접 구현} |
+

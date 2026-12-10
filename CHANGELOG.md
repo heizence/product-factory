@@ -2,6 +2,61 @@
 
 Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugin/plugin.json`의 `version`과 같습니다.
 
+## 0.4.0 — 2026-12-10
+
+`/idea`를 `/plan`에 합쳐 아이디어 구체화부터 기획까지 한 명령으로 하고, `/plan`이 지금 만드는 플랫폼(웹, 앱, 데스크톱)을 반드시 물어 그에 맞게 저장소를 셋팅하게 했습니다. 웹은 Vite + React, 앱은 Expo이고, 둘 다 필요하면 웹은 루트·앱은 `mobile/`에 따로 둡니다. 모든 제품이 UI 요소를 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)(ydj515, MIT)의 패턴에서 고릅니다.
+
+### `/plan`이 아이디어부터 (`/idea` 삭제)
+
+- 첫 회차: 시장 조사 → 피드백 → 기획 인터뷰(창구 ①: 아이디어, **지금 만드는 플랫폼**, 기획, 저장소 이름·소유자·위치·식별자) → 브리프 → 저장소 셋팅(`/new-project` 절차) → 기획. 브리프 승인은 결정 묶음(창구 ②)에서 받습니다.
+- 플랫폼 질문은 첫 회차에 반드시 하고, 다음 회차에는 브리프에 플랫폼이 없거나 추가 기능이 새 플랫폼을 요구할 때 합니다. "나중에 앱으로 낼 수도 있다"는 이유로 앱을 추천하지 않습니다.
+- 셋팅이 중간에 멈추면(`gh` 권한, Docker 등) 브리프가 `~/.product-factory/briefs/`에 남고, 다시 `/plan`을 실행하면 이어 갑니다.
+- 브리프 양식의 `플랫폼`을 `지금 만드는 플랫폼`과 `나중에 고려`로 나눴습니다.
+
+### 플랫폼별 저장소 구성 (PROCESS.md §3)
+
+| 지금 만드는 플랫폼 | 구성 |
+|---|---|
+| 웹(데스크톱 포함) | 루트에 Vite + React + TypeScript + Tailwind CSS v4 + React Router + Vitest + oxlint |
+| iOS·Android | 루트에 Expo |
+| 웹 + iOS·Android | 웹은 루트, 앱은 `mobile/`(npm workspaces), 함께 쓰는 코드는 `shared/`(`@shared/*`) |
+
+- 뼈대를 `scaffold/`(공통) + `scaffold-web/`(웹) + `scaffold-expo/`(앱)으로 나눴습니다. `/new-project`가 플랫폼에 맞게 조합합니다.
+- 웹 + 앱: 루트 `react`를 앱의 버전과 정확히 맞춥니다(두 벌 설치 방지). 린트는 루트 oxlint 하나(앱의 `expo lint`는 루트 TypeScript 7과 맞지 않음). 공개값은 `VITE_*`에 한 번만 넣고 `EXPO_PUBLIC_*`는 `${VITE_...}` 별칭 줄로 둡니다.
+- 데스크톱을 고르면 `/plan`이 ADR을 쓰고 `/build`가 `/add-desktop` 절차를 작업으로 실행합니다.
+- `scripts/release.sh`: 대상을 주지 않으면 저장소 구성으로 정합니다(웹 `db web`, 앱 `db ios android`, 웹 + 앱 `db web ios android`). 웹 + 앱이면 EAS를 `mobile/`에서 실행합니다.
+- 공개값 접두사 `VITE_*`를 커밋 전 검사, CI, `CLAUDE.md`, PROCESS.md §8에 더했습니다.
+
+### 플랫폼 더하기와 스택 바꾸기 (PROCESS.md §3-2)
+
+- 플랫폼 더하기(웹에 앱, 앱에 웹)는 `/plan` 다음 회차로, 같은 저장소에 `mobile/`을 더하거나 앱을 `mobile/`로 옮깁니다(`scaffold-expo/STACK.md`).
+- 스택 바꾸기(같은 플랫폼을 다른 스택으로)는 `/revise`의 기술 결정 변경으로, 기능 변경과 섞지 않고 테스트 기대값과 브라우저 저장소 키를 유지합니다.
+- `scaffold-web/STACK.md` "기존 Expo 저장소를 옮길 때"에 cueday v6에서 얻은 것을 더했습니다: 옛 `EXPO_PUBLIC_*` 값 이어 받기(다음 `/release`에서 지움), e2e 기대값이 바뀌면 `<dialog>`로 바꾸지 않기, Expo 플러그인·`LICENSE` 정리, 함수 타입 검사와 테스트.
+
+### cueday v6에서 고친 것
+
+- `public/_redirects`(`/* /index.html 200`)를 뺐습니다. Cloudflare Pages가 무한 루프로 보고 무시합니다. 최상위 `404.html`이 없으면 Pages가 SPA로 처리합니다.
+- 웹 개발 서버를 8081 포트로 고정했습니다(Edge Function 로컬 CORS와 맞춤).
+- 웹 화면 경로를 문서와 뼈대 모두 `src/app/pages/`로 맞췄습니다.
+
+### 앱 운영 빌드의 공개값
+
+- EAS 클라우드 빌드는 로컬 셸 변수와 gitignore된 `.env.*`를 받지 않습니다([Expo 문서](https://docs.expo.dev/eas/environment-variables/faq/)). 그래서 지금까지의 `release.sh`로 만든 스토어 빌드에는 Supabase URL과 anon key가 비어 들어갈 수 있었습니다.
+- `scripts/release.sh`가 앱 빌드 직전에 `EXPO_PUBLIC_*` 공개값만 `eas env:set`으로 EAS 환경변수(plaintext, prod `production`, stage `preview`)에 올립니다. 비밀값은 올리지 않습니다. 값이 비어 있으면 빌드 전에 멈춥니다.
+- `eas.json` build profile에 `environment`를 적었고, `08-환경설정.md` §4에 `eas init`(EAS 프로젝트 연결)을 더했습니다.
+
+### UI 패턴 사전 (PROCESS.md §10-2)
+
+- `tools/atlas.mjs`: Atlas 저장소를 `tools/atlas.lock`의 커밋으로 `~/.product-factory/ui-pattern-atlas`에 받아 `search`, `list`, `show`, `copy`를 합니다. 사이트를 열지 않습니다.
+- `/plan`: 화면을 만들 때마다 요소별로 패턴을 골라 `design/references.md` `5. UI 패턴` 표(이유, 접근성 항목)와 `12` 화면 목록의 `패턴` 열에 남깁니다. 웹은 목업에 Atlas 컴포넌트를 복사해 토큰과 unslop으로 고쳐 씁니다. 앱은 동작과 접근성 항목을 보고 직접 구현합니다.
+- `/build`: UI·접근성 리뷰가 UI 패턴 표의 접근성 항목과 Atlas 출처 표기를 확인합니다.
+- `copy`는 파일마다 출처 머리말을 붙이고 `THIRD_PARTY_NOTICES.md`에 MIT 라이선스를 남깁니다. Atlas의 `design-style` 분류로 모양을 정하지 않습니다.
+
+### 기존 제품 저장소
+
+- cueday는 v6(heizence/cueday#7)에서 이미 웹을 Vite + React로 옮겼습니다.
+- 뼈대는 저장소를 만들 때 복사되므로, 기존 저장소의 스크립트·문서는 자동으로 바뀌지 않습니다.
+
 ## 0.3.0 — 2026-12-06
 
 cueday v2를 만들면서 `/plan`과 `/build` 중간에 여러 번 멈췄습니다(브리프 승인, 비밀값 파일, worktree에 없는 `.env.dev`, 비용 승인, 덧붙인 범위 확인, Auto-fix 질문). 사람이 확인할 것을 `/plan` 앞뒤로 모으고, `/build`는 시작하면 끝날 때까지 묻지 않게 했습니다. 사람의 PR 검수 대신 자동 리뷰와 자동 머지 관문으로 dev에 합칩니다.

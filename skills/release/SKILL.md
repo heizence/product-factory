@@ -23,18 +23,18 @@ disable-model-invocation: true
 ## 절차
 
 1. **버전 결정.** main 이후 dev에 합쳐진 PR 목록(`gh pr list --base dev --state merged`)과 FR ID를 모은다. 새 FR이 있으면 minor, 수정만 있으면 patch. 1.0.0 전에는 `0.y.z`.
-2. **문서.** dev에서 `CHANGELOG.md`에 새 버전 블록(추가 / 수정, FR ID별), `docs/14-릴리스.md`에 릴리스 기록 초안을 쓴다. `package.json`과 `app.config.ts`의 version을 올린다. `release: vX.Y.Z` 커밋 후 푸시.
+2. **문서.** dev에서 `CHANGELOG.md`에 새 버전 블록(추가 / 수정, FR ID별), `docs/14-릴리스.md`에 릴리스 기록 초안을 쓴다. `package.json`의 version을 올린다(앱의 `app.config.ts`는 이 값을 읽는다). `release: vX.Y.Z` 커밋 후 푸시.
 3. **릴리스 PR.** `gh pr create --base main --head dev --title "release: vX.Y.Z"`.
 4. **최종 확인 — 멈춤.** 사람에게 보여준다.
    - 버전, 포함 FR, 새 DB migration 목록(파일 이름과 무엇을 바꾸는지)
-   - 배포 대상과 쓰게 될 EAS 빌드 횟수
+   - 배포 대상과 쓰게 될 EAS 빌드 횟수. 대상을 주지 않으면 `scripts/release.sh`가 저장소 구성으로 정한다: 웹 `db web`, 앱 `db ios android`, 웹 + 앱 `db web ios android`(데스크톱은 직접 넣음)
    - 되돌릴 수 없는 것: 스토어 제출, 운영 DB 변경
    명시적인 "예"를 받기 전에는 아무것도 합치거나 배포하지 않는다.
 5. **합치기와 태그.** `gh pr merge --merge`, main으로 체크아웃해 pull, `git tag vX.Y.Z && git push origin vX.Y.Z`.
 6. **배포.** main에서 `scripts/release.sh <대상들>`을 실행한다. 스크립트가 `.env.prod`를 직접 읽는다. Claude는 파일을 열지 않는다. 순서:
    1. 운영 DB migration (`supabase db push`)
-   2. 웹 (`expo export -p web` → `wrangler pages deploy`)
-   3. 앱 (`eas build --profile production --auto-submit`)
+   2. 웹 (`vite build` → `wrangler pages deploy`)
+   3. 앱: `EXPO_PUBLIC_*` 공개값을 EAS 환경변수로 올린 뒤(클라우드 빌드는 `.env.prod`를 받지 않음) `eas build --profile production --auto-submit`. 웹 + 앱이면 `mobile/`에서
    4. 데스크톱 (`/add-desktop`을 했을 때만)
    한 단계가 실패하면 다음 단계로 가지 않고 멈춘다. DB migration이 성공한 뒤 웹 배포가 실패했으면 그 상태를 정확히 알린다.
 7. **기록.** `docs/14-릴리스.md`의 결과 표(웹 URL, EAS 빌드 링크, 심사 상태)를 채우고 README의 버전을 고친다. main에 `docs: vX.Y.Z 릴리스 기록` 커밋, 그리고 dev에도 반영(`git checkout dev && git merge main`).

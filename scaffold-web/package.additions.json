@@ -1,0 +1,34 @@
+{
+  "_comment": "/new-project 가 웹(웹, 웹 + 앱)일 때 npm create vite 가 만든 package.json 에 합친다. 이 파일은 합친 뒤 지운다.",
+  "scripts": {
+    "web": "dotenv -e .env.dev -- vite",
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "test": "vitest run --passWithNoTests",
+    "build:web": "dotenv -e .env.dev -- vite build",
+    "e2e": "playwright test --project=e2e --pass-with-no-tests",
+    "e2e:screens": "playwright test --project=screens --project=screens-mobile --pass-with-no-tests",
+    "mockup:screens": "UPDATE_MOCKUP=1 playwright test --project=screens --project=screens-mobile --pass-with-no-tests",
+    "env:check": "node scripts/env-check.mjs",
+    "check:secrets": "node scripts/check-public-env.mjs",
+    "build:preflight": "node scripts/preflight.mjs",
+    "env:link": "node scripts/link-env.mjs",
+    "db:reset": "supabase db reset"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2",
+    "react-router": "^7"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4",
+    "@tailwindcss/vite": "^4",
+    "vitest": "^5",
+    "@playwright/test": "^1",
+    "dotenv-cli": "^8",
+    "serve": "^14",
+    "pixelmatch": "^5",
+    "pngjs": "^7",
+    "@types/pixelmatch": "^5",
+    "@types/pngjs": "^6"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "_comment": "웹과 앱을 함께 만들 때(웹은 루트, 앱은 mobile/) /new-project 가 합친다. root 는 루트 package.json(웹)에, mobile 은 mobile/package.json(create-expo-app)에. 이 파일은 복사하지 않는다.",
+  "root": {
+    "workspaces": ["mobile"],
+    "scripts": {
+      "app": "dotenv -e .env.dev -- npm run start -w mobile",
+      "ios": "dotenv -e .env.dev -- npm run ios -w mobile",
+      "android": "dotenv -e .env.dev -- npm run android -w mobile",
+      "typecheck": "tsc -b && npm run typecheck -w mobile",
+      "lint": "oxlint --ignore-pattern 'mobile/**' && npm run lint -w mobile",
+      "test": "vitest run --passWithNoTests && npm test -w mobile"
+    }
+  },
+  "mobile": {
+    "scripts": {
+      "start": "expo start",
+      "ios": "expo run:ios",
+      "android": "expo run:android",
+      "typecheck": "tsc --noEmit",
+      "lint": "expo lint",
+      "test": "jest --passWithNoTests"
+    },
+    "dependencies": {
+      "@supabase/supabase-js": "^2",
+      "@react-native-async-storage/async-storage": "*",
+      "react-native-url-polyfill": "^2"
+    },
+    "devDependencies": {
+      "jest": "^30",
+      "jest-expo": "*",
+      "@types/jest": "^30"
+    },
+    "jest": {
+      "preset": "jest-expo",
+      "testPathIgnorePatterns": ["/node_modules/"]
+    }
+  }
+}

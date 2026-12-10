@@ -20,7 +20,12 @@
 - `.env.dev`, `.env.prod`, `.env.stage`, `supabase/functions/.env`는 **열지 않는다.** 읽기, 출력, 검색, 복사 모두 하지 않는다. 값이 필요한 명령은 `npm run` 스크립트나 `scripts/release.sh`가 직접 읽는다.
 - 설정 여부는 `npm run env:check -- <dev|prod|stage>`와 `npm run build:preflight`로만 확인한다(이름만 나온다).
 - git worktree에는 비밀값 파일이 따라오지 않는다. `npm run env:link`로 원본 checkout의 파일을 연결한다.
-- 앱에 들어가는 값은 `EXPO_PUBLIC_*`만. 서비스 롤 키, DB 비밀번호, 토큰은 앱 코드에 절대 넣지 않는다.
+- 번들에 들어가는 값은 공개값 접두사(웹: `VITE_*`, 앱: `EXPO_PUBLIC_*`)로 시작하는 것만. 웹 + 앱이면 값은 `VITE_*`에만 넣고 `EXPO_PUBLIC_*`는 별칭 줄로 둔다. 서비스 롤 키, DB 비밀번호, 토큰은 앱 코드에 절대 넣지 않는다.
+
+## 구성
+
+- 지금 만드는 플랫폼에 맞춘 구성이다(PROCESS.md §3): 웹은 루트 Vite, 앱은 Expo(앱만이면 루트, 웹 + 앱이면 `mobile/`). 웹 + 앱이면 두 쪽이 함께 쓰는 로직은 `shared/`에 한 번만 쓴다.
+- 모든 명령은 루트에서 `npm run <스크립트>`로 실행한다.
 
 ## 데이터
 
@@ -32,6 +37,8 @@
 
 - UI를 만들거나 고칠 때는 `design/direction.md` 방향으로 unslop을 적용한다. 방향은 이미 승인됐으므로 다시 묻지 않는다.
 - 목업 데이터는 `src/mocks/`에 둔다. `/build`가 실제 데이터로 바꾼다.
+- UI 요소는 UI Pattern Atlas에서 고른 패턴을 따른다(`design/references.md` `UI 패턴` 표). 표의 접근성 항목을 지킨다.
+- Atlas에서 복사한 코드(웹 `src/components/patterns/`)는 출처 머리말과 `THIRD_PARTY_NOTICES.md`를 지우지 않는다. 동작과 접근성은 두고 모양만 토큰으로 고친다.
 
 ## 비용
 
