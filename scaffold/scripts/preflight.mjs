@@ -3,7 +3,7 @@
 // 비밀값 파일은 변수 이름과 설정 여부만 본다. 값은 절대 출력하지 않는다.
 // 사용: npm run build:preflight
 // 종료 코드: 0 = 통과(경고는 있을 수 있음), 1 = 사람이 고쳐야 할 것이 있음
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir, platform } from 'node:os';
 import { join, resolve } from 'node:path';

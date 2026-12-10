@@ -1,11 +1,6 @@
 {
   "stack": "web",
   "remove": [
-    "app.config.ts",
-    "eas.json",
-    "global.d.ts",
-    "src/app/_layout.tsx",
-    "src/app/index.tsx",
     "src/App.tsx",
     "src/App.css",
     "src/assets/react.svg",

@@ -1,5 +1,5 @@
 {
-  "_comment": "/new-project 가 웹 전용 스택일 때 npm create vite 가 만든 package.json 에 합친다. 이 파일은 합친 뒤 지운다.",
+  "_comment": "/new-project 가 웹(웹, 웹 + 앱)일 때 npm create vite 가 만든 package.json 에 합친다. 이 파일은 합친 뒤 지운다.",
   "scripts": {
     "web": "dotenv -e .env.dev -- vite",
     "typecheck": "tsc -b",

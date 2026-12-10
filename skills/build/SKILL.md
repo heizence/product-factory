@@ -28,14 +28,16 @@ disable-model-invocation: true
    - 목업의 `src/mocks/` 데이터를 실제 Supabase 호출로 바꾼다. 화면 모양은 목업과 같게 유지한다.
    - DB 변경은 `supabase/migrations/`에 새 파일로만. dev에 이미 있는 migration은 고치지 않는다. 로컬에서 `supabase db reset`으로 확인한다.
    - UI를 새로 만들거나 고치면 `design/direction.md` 방향으로 `unslop`을 적용한다(묻지 않는다).
-   - 목업에 없던 UI 요소가 필요하면 `/plan` 7단계와 같은 방식으로 Atlas에서 패턴을 골라 `design/references.md` `UI 패턴` 표에 덧붙인다(PROCESS.md §10-2). 웹 전용 스택이면 `node <atlas> copy <slug> src/components/patterns`로 가져와 고쳐 쓴다. `<atlas>`는 이 스킬 폴더 기준 `../../tools/atlas.mjs`의 절대 경로.
-   - 오류는 `src/lib/logger.ts`로 `app_logs`에 남긴다.
+   - 목업에 없던 UI 요소가 필요하면 `/plan` 11단계와 같은 방식으로 Atlas에서 패턴을 골라 `design/references.md` `UI 패턴` 표에 덧붙인다(PROCESS.md §10-2). 웹이면 `node <atlas> copy <slug> src/components/patterns`로 가져와 고쳐 쓴다. `<atlas>`는 이 스킬 폴더 기준 `../../tools/atlas.mjs`의 절대 경로.
+   - 오류는 `src/lib/logger.ts`(앱은 앱 폴더의 같은 파일)로 `app_logs`에 남긴다.
+   - 웹 + 앱이면 플랫폼과 무관한 로직(타입, 도메인 로직, Supabase 조회)은 `shared/`에 한 번만 쓰고 두 쪽이 불러온다. 같은 로직을 두 쪽에 따로 쓰지 않는다.
+   - `tasks.md`에 `/add-desktop` 절차 작업이 있으면(데스크톱 ADR 채택) 그 스킬의 절차를 기술 검토 없이 실행한다.
    - **계획에 없는 기술 결정**(새 라이브러리, 새 외부 서비스, 스키마 대폭 변경)이 필요하면 멈추지 않는다. 그 작업을 `보류`로 바꾸고 이유를 적은 뒤 다음 작업으로 간다(PROCESS.md §2-4).
 3. **QA.** PROCESS.md §7을 순서대로 돌린다.
-   1. `npm run typecheck && npm run lint && npm test`
+   1. `npm run typecheck && npm run lint && npm test` (웹 + 앱이면 이 명령이 두 앱을 함께 검사)
    2. `npm run e2e` (웹 빌드 + Playwright). 모든 `필수` FR의 수용 기준마다 `tasks.md`의 테스트 이름이 있는지 확인한다.
-   3. 화면 비교: `npm run e2e:screens`가 데스크톱·모바일 스크린샷을 찍고 화면마다 차이 비율을 `test-results/screens/*.json`에 남긴다. 2%를 넘는 화면만 목업·현재·차이 이미지를 나란히 보고 판정한다. 의도된 차이(실제 데이터)는 괜찮고, 레이아웃·색·간격이 다르면 실패다. 앱 대상이면 `npm run ios` 후 `xcrun simctl io booted screenshot`으로 화면마다 찍어 같은 방식으로 본다.
-   4. 탐색 QA: `npm run web`을 띄우고 브라우저 도구로 Use Case와 `01` 여정 리허설 표를 사람처럼 따라간다(1440, 390). 테스트에 없는 문제를 찾으면 고치고 그 경우의 테스트를 더한다.
+   3. 화면 비교: `npm run e2e:screens`가 데스크톱·모바일 스크린샷을 찍고 화면마다 차이 비율을 `test-results/screens/*.json`에 남긴다. 2%를 넘는 화면만 목업·현재·차이 이미지를 나란히 보고 판정한다. 의도된 차이(실제 데이터)는 괜찮고, 레이아웃·색·간격이 다르면 실패다. 앱이 있으면 `npm run ios` 후 `xcrun simctl io booted screenshot`으로 앱 화면마다 찍어 `design/screens/SCR-NNN.ios.png`와 같은 방식으로 본다.
+   4. 탐색 QA: `npm run web`을 띄우고 브라우저 도구로 Use Case와 `01` 여정 리허설 표를 사람처럼 따라간다(1440, 390). 앱이 있으면 iOS 시뮬레이터에서도 핵심 Use Case를 따라간다. 테스트에 없는 문제를 찾으면 고치고 그 경우의 테스트를 더한다.
    5. 실제 백엔드 점검: `tasks.md` §0에 있는 것만, 예산 상한 안에서. 결과와 비용은 `06-성능-테스트.md`에 쓴다. §0에 없으면 하지 않는다.
    6. 관점별 리뷰: 서브에이전트 4개를 병렬로 띄워 각자 diff(`git diff origin/dev...`)와 필요한 문서를 읽게 한다. 보안·비용 / 계획 일치(FR, ADR, 상태 전이표, 남용 시나리오) / UI·접근성(디자인 방향, 390px, `design/references.md` `UI 패턴` 표의 접근성 항목을 화면마다 점검, Atlas에서 가져온 코드의 출처 머리말과 `THIRD_PARTY_NOTICES.md`) / 테스트 커버리지. 지적을 `막는 문제` / `고칠 것` / `참고`로 나눠 받고, 앞의 둘은 고친다.
 4. **자동 수정.** 실패하면 원인을 고치고 QA를 처음부터 다시 돌린다. PR CI 실패도 횟수에 들어간다. **최대 3회.** 3회째도 실패하면 `07-트러블슈팅.md`에 문제, 세운 가설(틀린 것 포함), 시도한 것을 남기고, PR을 draft로 올려(이미 있으면 그대로) 실패 내용을 본문에 쓴 뒤 머지하지 않고 끝낸다.

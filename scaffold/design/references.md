@@ -36,5 +36,5 @@
 
 | 화면 | 요소 | 패턴 | 고른 이유 (쓰지 말아야 할 때와 대안 확인) | 접근성 항목 | 코드 |
 |---|---|---|---|---|---|
-| SCR-001 | {예: 삭제 확인} | [modal-dialog](https://ui-pattern-atlas.pages.dev/patterns/modal-dialog) | {예: 되돌릴 수 없는 삭제. 단순 안내가 아니므로 토스트가 아님} | {예: 포커스 가둠, Esc로 닫힘, 닫히면 연 버튼으로 포커스, 취소 버튼에 첫 포커스} | {웹 전용: `src/components/patterns/modal-dialog/` / Expo: 직접 구현} |
+| SCR-001 | {예: 삭제 확인} | [modal-dialog](https://ui-pattern-atlas.pages.dev/patterns/modal-dialog) | {예: 되돌릴 수 없는 삭제. 단순 안내가 아니므로 토스트가 아님} | {예: 포커스 가둠, Esc로 닫힘, 닫히면 연 버튼으로 포커스, 취소 버튼에 첫 포커스} | {웹: `src/components/patterns/modal-dialog/` / 앱: 직접 구현} |
 

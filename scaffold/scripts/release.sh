@@ -7,9 +7,15 @@ set -euo pipefail
 ENV=prod
 if [[ "${1:-}" == "--env" ]]; then ENV="$2"; shift 2; fi
 TARGETS=("$@")
-# 대상을 주지 않으면: Expo는 db web ios android, 웹 전용(vite.config.ts)은 db web
+# 저장소 구성 (PROCESS.md §3): 웹은 루트의 vite.config.ts, 앱은 루트(앱만) 또는 mobile/(웹과 앱)의 eas.json
+HAS_WEB=$([[ -f vite.config.ts ]] && echo 1 || echo 0)
+APP_DIR=$([[ -f mobile/eas.json ]] && echo mobile || echo .)
+HAS_APP=$([[ -f "$APP_DIR/eas.json" ]] && echo 1 || echo 0)
+# 대상을 주지 않으면 저장소에 있는 것만: db + 웹 + 앱(ios android)
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
-  if [[ -f vite.config.ts ]]; then TARGETS=(db web); else TARGETS=(db web ios android); fi
+  TARGETS=(db)
+  [[ $HAS_WEB == 1 ]] && TARGETS+=(web)
+  [[ $HAS_APP == 1 ]] && TARGETS+=(ios android)
 fi
 has() { local t; for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done; return 1; }
 
@@ -33,7 +39,7 @@ fi
 if has web; then
   step "웹 빌드와 배포 ($ENV)"
   rm -rf dist
-  if [[ -f vite.config.ts ]]; then npx vite build; else npx expo export -p web; fi
+  if [[ $HAS_WEB == 1 ]]; then npx vite build; else npx expo export -p web; fi
   PAGES_BRANCH=$([[ "$ENV" == prod ]] && echo main || echo "$ENV")
   npx wrangler pages deploy dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch "$PAGES_BRANCH" --commit-dirty=false
 fi
@@ -46,9 +52,9 @@ if [[ ${#APP_PLATFORMS[@]} -gt 0 ]]; then
   PLATFORM=$([[ ${#APP_PLATFORMS[@]} -eq 2 ]] && echo all || echo "${APP_PLATFORMS[0]}")
   step "EAS 빌드 ($PROFILE, $PLATFORM)$([[ "$ENV" == prod ]] && echo ' + 심사 제출')"
   if [[ "$ENV" == prod ]]; then
-    npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --auto-submit
+    (cd "$APP_DIR" && npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --auto-submit)
   else
-    npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive
+    (cd "$APP_DIR" && npx eas-cli build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive)
   fi
 fi
 

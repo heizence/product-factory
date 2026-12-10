@@ -28,10 +28,11 @@
 
 ## Built With
 
-* Expo (React Native) + Expo Router + TypeScript — iOS · Android · 웹
+* Vite + React + TypeScript + Tailwind CSS — 웹 (웹이 있을 때)
+* Expo (React Native) + Expo Router + TypeScript — iOS · Android (앱이 있을 때. 웹과 함께면 `mobile/`)
 * Supabase — Postgres, Auth, Storage
 * Cloudflare Pages — 웹 호스팅
-* EAS — 스토어 빌드·제출
+* EAS — 스토어 빌드·제출 (앱이 있을 때)
 * {추가 기술}
 
 ## Getting started
