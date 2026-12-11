@@ -2,6 +2,13 @@
 
 Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugin/plugin.json`의 `version`과 같습니다.
 
+## 0.4.1 — 2026-12-11
+
+0.4.0에서 고치지 못한 앱(Expo) 기준 문구를 웹 기준으로 고쳤습니다.
+
+- 뼈대 `docs/12-UI-설계.md`: 목업은 웹이면 `src/app/pages/`의 React 화면, 앱이면 Expo Router 화면으로 만든다고 고쳤습니다. 디자인 토큰 원본은 웹 `src/styles/theme.css`, 앱 `src/constants/theme.ts`입니다.
+- `/to-figma`: 웹 화면도 옮기고, 토큰 위치와 프레임 크기를 플랫폼에 맞춥니다.
+
 ## 0.4.0 — 2026-12-10
 
 `/idea`를 `/plan`에 합쳐 아이디어 구체화부터 기획까지 한 명령으로 하고, `/plan`이 지금 만드는 플랫폼(웹, 앱, 데스크톱)을 반드시 물어 그에 맞게 저장소를 셋팅하게 했습니다. 웹은 Vite + React, 앱은 Expo이고, 둘 다 필요하면 웹은 루트·앱은 `mobile/`에 따로 둡니다. 모든 제품이 UI 요소를 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)(ydj515, MIT)의 패턴에서 고릅니다.
