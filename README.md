@@ -50,7 +50,7 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 | `/new-project <이름>` | 플랫폼에 맞는 저장소 셋팅(웹 / 앱 / 웹 + 앱), 문서 v3, Supabase, CI, 브랜치 보호. 보통은 `/plan` 첫 회차가 실행 | 플랫폼, 식별자 확인 |
 | `/plan` | 시장 조사, 아이디어 구체화, 플랫폼 결정과 저장소 셋팅(첫 회차), 기능 정의, 기술 결정, 레퍼런스 수집, UI 패턴 고르기(Atlas), 목업, unslop, tasks.md | 아이디어와 플랫폼 답, 기술 결정, 디자인 방향 승인(첫 회차, 다시 할 때), 계획 검토 |
 | `/build` | 개발, 로컬 QA(웹·iOS 시뮬레이터), PR | 실행 = 계획 승인 |
-| `/revise` | dev를 써 본 의견을 필요한 단계부터 다시 반영하고 자동 머지 | 의견 |
+| `/revise` | dev를 써 본 의견을 필요한 단계부터 다시 반영하고 자동 머지. 화면이 바뀌면 코드 전에 목업 전/후 비교로 확인받음 | 의견 |
 | `/release` | 버전, CHANGELOG, 릴리스 PR, 배포, 심사 제출 | 최종 확인, `.env.prod` 값 |
 | `/to-figma` | 목업을 Figma로 옮기고 링크 기록 | Figma 인증(`/mcp`) |
 | `/add-stage` | stage 환경 추가 | Supabase 프로젝트, `.env.stage` |
