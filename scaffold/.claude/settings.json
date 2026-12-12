@@ -9,6 +9,7 @@
       "Bash(npx expo *)",
       "Bash(npx vite *)",
       "Bash(npx vitest *)",
+      "Bash(npx serve *)",
       "Bash(npx tsc*)",
       "Bash(node scripts/*)",
       "Bash(supabase start*)",
