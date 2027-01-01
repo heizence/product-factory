@@ -1,12 +1,21 @@
 ---
 name: release
-description: dev를 main으로 릴리스한다. 버전 결정, CHANGELOG 작성, 릴리스 PR, 사람의 최종 확인, 태그, 웹 배포(Cloudflare Pages), 운영 DB migration, EAS 빌드와 스토어 심사 제출까지. 이 Mac에서만, .env.prod를 스크립트가 읽어 실행한다. "/release", "/release web", "/release ios android"로 쓴다.
+description: dev를 main으로 릴리스한다. 버전 결정, CHANGELOG 작성, 릴리스 PR, 사람의 최종 확인, 태그, 웹 배포(웹만이면 main 머지로 VPS 자동 배포, 그 밖은 Cloudflare Pages), 운영 DB migration, EAS 빌드와 스토어 심사 제출까지. 이 Mac에서만 실행한다. "/release", "/release web", "/release ios android"로 쓴다.
 disable-model-invocation: true
 ---
 
 # /release — 릴리스
 
 먼저 이 스킬 폴더 기준 `../../PROCESS.md` §8, §9를 읽는다. 되돌리기 어렵고 외부에 공개되는 작업이므로 **사람의 최종 확인 없이 배포를 시작하지 않는다.**
+
+## 웹 서버 구성이면 (`server/`와 `compose.yaml`이 있음)
+
+절차는 아래와 같고 다음만 다르다. **main에 합치는 순간 운영에 배포된다.**
+
+- 사전 확인 2번 대신 `scripts/release.sh check`. 처음이면 `npm run deploy:setup`이 먼저다. 이 명령은 서버에 DB와 주소를 만들고 GitHub에 배포 키를 넣으므로 무엇을 하는지 보여 주고 확인받는다. DNS 레코드와 키 값은 사람이 넣는다(`docs/08-환경설정.md` §4). 5번은 해당 없음.
+- 최종 확인(4단계)에서 migration마다 **이전 코드도 그대로 돌아가는지** 적는다. 배포가 실패하면 코드만 되돌아가고 DB는 그대로 남는다. 열이나 표를 지우거나 이름을 바꾸는 migration이 그 열을 쓰는 코드와 같은 릴리스에 있으면 나누자고 알린다.
+- 5단계는 합치기와 main pull까지만 하고, 6단계 대신 `scripts/release.sh wait`. 성공하면 태그를 붙인다. 실패하면 사이트는 이전 버전으로 돌아가 있으므로 그 상태와 원인을 알리고 태그를 붙이지 않는다.
+- 배포 뒤 브라우저로 첫 화면과 핵심 Use Case 하나를 확인한다.
 
 ## 인자
 

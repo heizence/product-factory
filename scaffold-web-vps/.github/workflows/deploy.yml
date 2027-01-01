@@ -1,0 +1,35 @@
+# main 에 합쳐지면 이미지를 만들어 서버로 보낸다. 서버가 DB migration 적용, 교체, 상태 확인을 하고 실패하면 이전 버전으로 되돌린다.
+# 필요한 값은 npm run deploy:setup 이 넣는다: 시크릿 DEPLOY_KEY, 변수 SERVICE, VPS_HOST, VPS_HOST_KEY
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'design/**', '**.md']
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    if: vars.SERVICE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: ${{ vars.SERVICE }}:${{ github.sha }}
+      HOST: ${{ vars.VPS_HOST }}
+      HOST_KEY: ${{ vars.VPS_HOST_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t "$IMAGE" .
+      - name: Deploy
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id)
+          echo "$HOST $HOST_KEY" > ~/.ssh/known_hosts
+          set -o pipefail
+          docker save "$IMAGE" | gzip | ssh -i ~/.ssh/id -o IdentitiesOnly=yes "ci@$HOST" "$GITHUB_SHA"

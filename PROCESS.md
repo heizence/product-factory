@@ -9,7 +9,7 @@
 | 항목 | 기준 |
 |---|---|
 | 규모 | 초기 버전, 사용자 1천~1만 명 |
-| 운영 인프라 비용 | 0원이 목표. 무료 한도를 넘기 직전에 사람에게 알리고, 유료 전환은 사람이 결정 |
+| 운영 인프라 비용 | 웹만 만드는 제품은 VPS 한 대를 함께 씀(제품이 늘어도 추가 비용 없음). 그 밖의 구성은 0원이 목표. 무료 한도를 넘기 직전에 사람에게 알리고, 유료 전환은 사람이 결정 |
 | 자동화 비용 | 로컬 Claude Code 세션(구독) 안에서 실행. 무인 GitHub Actions는 Claude를 부르지 않는 작업(테스트, keepalive)만 |
 | 운영자 | 1명. 모든 승인을 혼자 한다 |
 | 저장소 | 제품 1개 = 비공개 모노레포 1개 |
@@ -34,6 +34,7 @@
           화면·계획이 바뀌면 코드 전에 바뀔 내용 + 목업 전/후 비교를 보여 주고 한 번 확인
 /release  dev → main 릴리스 PR → (사람) 최종 확인
           → 태그 → 웹 배포 → 운영 DB 반영 → EAS 빌드·심사 제출
+          (웹만이면 main 에 합쳐지는 순간 DB 반영과 배포가 자동으로 됨)
 ```
 
 선택 명령: `/to-figma`(목업을 Figma로), `/add-stage`(stage 환경), `/add-desktop`(Tauri 데스크톱. 데스크톱을 플랫폼으로 고르면 `/plan`이 작업으로 넣음), `/new-project`(새 제품 저장소. 보통은 `/plan` 첫 회차가 실행).
@@ -111,12 +112,13 @@
 
 | 지금 만드는 플랫폼 | 구성 | 뼈대 |
 |---|---|---|
-| 웹 (데스크톱 포함) | **웹**: 루트에 Vite + React + TypeScript + Tailwind CSS v4 + React Router, 정적 SPA. 테스트 Vitest, 린트 oxlint. UI 요소는 Atlas 컴포넌트 코드를 가져와 고쳐 씀(§10-2) | `scaffold/` + `scaffold-web/` |
+| 웹만 | **웹 서버**: Fastify(Node.js) + React + PostgreSQL, 이미지 하나로 VPS에 배포. 규칙은 §3-3 | `tools/new-web.mjs`가 만듦 (`scaffold/` + `scaffold-web/` 일부 + `scaffold-web-vps/`) |
+| 데스크톱, 웹 + 데스크톱 | **웹**: 루트에 Vite + React + TypeScript + Tailwind CSS v4 + React Router, 정적 SPA. 테스트 Vitest, 린트 oxlint. UI 요소는 Atlas 컴포넌트 코드를 가져와 고쳐 씀(§10-2) | `scaffold/` + `scaffold-web/` |
 | iOS·Android | **앱**: 루트에 Expo(React Native) + Expo Router + TypeScript. 테스트 Jest, 린트 `expo lint` | `scaffold/` + `scaffold-expo/` |
 | 웹 + iOS·Android | **웹 + 앱**: 웹은 루트(위의 웹), 앱은 `mobile/`(위의 앱). npm workspaces로 한 번에 설치·검사. 함께 쓰는 코드(타입, 도메인 로직, Supabase 조회)는 `shared/`에 두고 `@shared/*`로 불러옴. 린트는 루트 oxlint 하나 | 셋 모두 (`scaffold-expo/STACK.md` "웹과 앱") |
-| 데스크톱 | 웹 구성 위에 Tauri로 감쌈. `/plan`이 ADR을 쓰고 `/build`가 `/add-desktop` 절차를 실행 | 웹과 같음 |
+| (데스크톱 더하기) | 위 웹 구성을 Tauri로 감쌈. `/plan`이 ADR을 쓰고 `/build`가 `/add-desktop` 절차를 실행 | 위와 같음 |
 
-모든 구성이 문서, `design/`, Supabase, Playwright, CI, 스크립트 이름(`web`, `build:web`, `typecheck`, `lint`, `test`, `e2e`, `e2e:screens`, `mockup:screens`)을 함께 쓰므로 `/plan`, `/build`, `/release` 절차가 같습니다. 앱이 있으면 `ios`, `android`가 더해집니다. 아래 표는 공통입니다(모바일 빌드·스토어 제출은 앱이 있을 때만).
+모든 구성이 문서, `design/`, Playwright, CI, 스크립트 이름(`web`, `build:web`, `typecheck`, `lint`, `test`, `e2e`, `e2e:screens`, `mockup:screens`)을 함께 쓰므로 `/plan`, `/build`, `/release` 절차가 같습니다. 앱이 있으면 `ios`, `android`가 더해집니다. 아래 표는 웹 서버를 뺀 나머지 구성에 공통입니다(모바일 빌드·스토어 제출은 앱이 있을 때만).
 
 | 영역 | 선택 | 무료 한도 메모 |
 |---|---|---|
@@ -157,6 +159,33 @@
 - 브라우저 저장소 키(localStorage, IndexedDB 이름)는 바꾸지 않아 사용자 데이터가 이어지게 합니다. 바꿔야 하면 읽어 옮기는 코드와 테스트를 함께 둡니다.
 - 웹으로 옮길 때의 파일 단위 절차는 `scaffold-web/STACK.md`의 "기존 Expo 저장소를 옮길 때"(cueday v6에서 검증)를 따릅니다.
 
+- **웹 서버에 앱이나 데스크톱 더하기**는 아직 정해 둔 절차가 없습니다. ADR로 정합니다. 앱은 이미 있는 `/api/v1`을 쓰는 것을 먼저 검토합니다.
+
+### 3-3. 웹 서버 구성 (웹만 만드는 제품)
+
+저장소 루트에 `server/`와 `compose.yaml`이 있으면 이 구성입니다. **명령(스킬)이 Supabase, Cloudflare Pages, `.env.prod`를 말하면 아래로 바꿔 읽습니다.** 0.6.0 전에 만든 웹 제품(Supabase)은 `server/`가 없으므로 지금까지와 같습니다.
+
+| 명령이 말하는 것 | 웹 서버 구성에서 |
+|---|---|
+| 로컬 Supabase, `supabase start`, `supabase db reset` | `npm run db:up`, `npm run db:migrate`, `npm run db:reset` (Docker PostgreSQL) |
+| `supabase/migrations/` | `db/migrations/` (dbmate. `npx dbmate new <이름>`) |
+| RLS 정책 | 서버가 막음. `server/services/`의 SQL에 `user_id` 조건을 넣고, 다른 사용자의 데이터에 접근하지 못하는지 e2e로 확인. pgTAP 대신 e2e |
+| Supabase Auth | Better Auth(`server/auth.ts`). 이메일, Google 로그인이 이미 들어 있음 |
+| Supabase 호출, `src/lib/` 데이터 계층 | `server/services/`(SQL) → `server/routes/api.ts`(`/api/v1`) → 브라우저 |
+| Edge Function과 그 비밀값 | `server/routes/`의 코드. 비밀값은 `.env.dev`와 서버 |
+| `src/lib/logger.ts`, `app_logs` | 오류를 던지면 서버가 로그와 Sentry에 남김 |
+| 화면 `src/app/pages/`, 경로 `src/app/router.tsx` | **검색에 나와야 하는 화면은 `server/pages/` + `server/routes/pages.tsx`**, 로그인 후 화면만 `src/app/` (`/app/*`) |
+| 공개값 `VITE_*` | 쓰지 않음. `server/config.ts`의 `publicConfig` |
+| `.env.prod`, `npm run env:check -- prod` | 서버의 `/srv/apps/<서비스>/.env`, `scripts/release.sh check` |
+| `scripts/release.sh web db`, Cloudflare Pages 배포 | main에 합쳐지면 `.github/workflows/deploy.yml`이 배포. `scripts/release.sh wait`로 결과 확인 |
+| GitHub Secrets를 쓰지 않음 | `DEPLOY_KEY` 하나만 씀. 그 서비스의 배포만 할 수 있는 키이고 `npm run deploy:setup`이 넣음 |
+| `/add-stage` | 지원하지 않음. 로컬에서 확인하고 main으로 |
+
+- **화면 나누기.** `/plan` 11단계에서 화면마다 `공개`(검색에 나와야 함) / `로그인 후`를 `12` 화면 목록에 적습니다. 공개 화면의 글은 서버 HTML에 있어야 합니다. 공개 화면에서 눌러 쓰는 기능만 React로 넣습니다.
+- **SEO.** 공개 화면마다 제목, 설명, 대표 주소를 채우고 sitemap(`PUBLIC_PATHS`)에 넣습니다. 내용에 맞는 구조화 데이터(JSON-LD)를 넣습니다.
+- **통계.** 방문과 유입은 GA4(유럽은 동의한 뒤에만), 가입자·활성 사용자·재방문은 `/admin`. 제품의 핵심 행동 1~3개는 `track()`으로 남기고 `01`에 적습니다.
+- **기본 테스트.** `e2e/base.spec.ts`는 뼈대의 기능(로그인, 관리자, 동의, SEO) 테스트입니다. 첫 화면의 문구를 바꿔 깨지면 선택자만 고치고 확인하는 내용은 줄이지 않습니다.
+
 ---
 
 ## 4. 저장소 구조 (제품 저장소)
@@ -190,6 +219,17 @@
 ├── e2e/                     Playwright 테스트 (FR 수용 기준과 연결)
 ├── scripts/                 env-check, build:preflight, env:link, release 등
 └── .github/workflows/       ci.yml, keepalive.yml
+```
+
+웹 서버 구성(§3-3)은 `src/`, `supabase/`, `keepalive.yml` 대신 아래와 같습니다. 나머지는 같습니다.
+
+```
+├── server/                  Fastify. pages/(공개 화면), routes/(주소), services/(SQL), auth.ts, config.ts
+├── src/                     브라우저. main.tsx, app/(로그인 후 화면 /app/*), components/, lib/
+├── shared/                  서버와 브라우저가 함께 쓰는 타입과 값. site.ts(서비스 이름, 문의처)
+├── db/migrations/           DB 구조 변경 (dbmate)
+├── compose.yaml, Dockerfile 개발용 DB, 배포 이미지
+└── .github/workflows/       ci.yml, deploy.yml(main → VPS)
 ```
 
 ---
@@ -237,8 +277,8 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 
 1. §7 QA 통과, 관점별 리뷰의 막는 문제 0
 2. `필수` FR이 모두 `완료`(보류 없음)
-3. migration은 새 파일만: `git diff --diff-filter=MDR --name-only origin/dev -- supabase/migrations/`가 비어 있음
-4. 민감 파일을 바꾸지 않음: `.github/workflows/`, `.claude/settings.json`, `.githooks/`, `scripts/check-public-env.mjs`, `scripts/release.sh`. 바꿔야 하면 `tasks.md` §0에 적혀 있어야 함
+3. migration은 새 파일만: `git diff --diff-filter=MDR --name-only origin/dev -- supabase/migrations/ db/migrations/`가 비어 있음
+4. 민감 파일을 바꾸지 않음: `.github/workflows/`, `.claude/settings.json`, `.githooks/`, `scripts/check-public-env.mjs`, `scripts/release.sh`, `scripts/deploy-setup.sh`, `Dockerfile`. 바꿔야 하면 `tasks.md` §0에 적혀 있어야 함
 5. PR CI 통과: `gh pr checks <번호> --watch --fail-fast`를 한 번 실행해 끝날 때까지 기다림(짧은 주기로 반복 조회하지 않음)
 
 통과하면 `gh pr merge <번호> --squash`로 합치고 원격 `feat/*` 브랜치를 지웁니다. 하나라도 어긋나면 머지하지 않고 어긋난 항목을 PR 코멘트로 남깁니다. GitHub 자동 머지(`--auto`)는 쓰지 않습니다. 보호 규칙이 있어야 CI를 기다리는데, 무료 계정의 비공개 저장소는 보호 규칙을 쓸 수 없습니다.
@@ -247,6 +287,7 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 
 ## 8. 환경변수와 비밀값
 
+- 웹 서버 구성(§3-3)은 운영 값을 서버에만 두고 `.env.prod`를 만들지 않습니다. 아래 중 `.env.prod`, EAS, Supabase에 대한 것은 해당하지 않습니다.
 - 값은 로컬 `.env.dev`, `.env.prod`(필요하면 `.env.stage`)에만 둡니다. 모두 `.gitignore`. 커밋하는 것은 이름만 적은 `.env.example`.
 - 비밀번호 관리자(1Password, Bitwarden 등)에 `.env.prod`를 백업해 둡니다. 사람이 합니다.
 - **Claude는 `.env.*` 파일을 열지 않습니다.** 프로젝트 `.claude/settings.json`이 읽기를 막고, 값은 스크립트가 직접 읽습니다. 설정 여부는 `npm run env:check -- <dev|prod|stage>`로 이름과 설정 여부만 확인합니다.
@@ -264,14 +305,14 @@ PR을 올린 뒤 아래가 모두 맞으면 `/build`(`/revise`)가 dev에 squash
 - SemVer. 1.0.0 정식 출시 전에는 `0.x`. 기능 추가는 minor, 수정은 patch.
 - 빌드 번호는 (Expo의 경우) EAS 원격 버전(`appVersionSource: remote`, `autoIncrement`)이 올립니다.
 - `CHANGELOG.md`와 `14-릴리스.md`는 dev에 합쳐진 PR 제목과 FR ID로 `/release`가 씁니다.
-- 태그 `vX.Y.Z`를 main에 붙입니다. 롤백은 이전 태그로 웹을 다시 배포하고, DB는 되돌리는 migration을 새로 추가합니다(운영 DB를 직접 고치지 않음).
+- 태그 `vX.Y.Z`를 main에 붙입니다. 롤백은 이전 태그로 웹을 다시 배포하고, DB는 되돌리는 migration을 새로 추가합니다(운영 DB를 직접 고치지 않음). 웹 서버 구성은 서버에 남은 이전 버전으로 되돌립니다(제품의 `docs/14-릴리스.md` §3).
 - `/release`는 이 Mac의 main 브랜치에서만 실행합니다.
 
 ---
 
 ## 10. 디자인
 
-- 목업은 화면 컴포넌트(웹은 `src/app/pages/`, 앱은 Expo Router 화면) + 가짜 데이터(`src/mocks/`, 웹 + 앱이면 `shared/`)로 만듭니다. `/build`는 가짜 데이터를 실제 데이터 연결로 바꿉니다.
+- 목업은 화면 컴포넌트(웹은 `src/app/pages/`, 웹 서버 구성의 공개 화면은 `server/pages/`, 앱은 Expo Router 화면) + 가짜 데이터(`src/mocks/`, 웹 + 앱이면 `shared/`)로 만듭니다. `/build`는 가짜 데이터를 실제 데이터 연결로 바꿉니다.
 - 새 서비스를 만들 때(첫 회차) 디자인 방향을 정하기 전에 레퍼런스를 모읍니다(§10-1). 방향과 목업은 레퍼런스에서 가져올 패턴을 근거로 만듭니다.
 - 모든 UI 작업에 `unslop`을 적용합니다. 첫 회차에 사람이 방향을 승인하면 `design/direction.md`에 고정하고, 그다음부터는 묻지 않고 그 방향으로 적용합니다. 사람이 디자인을 다시 하자고 하면(예: "투박하다", "다른 앱들을 참고해 다시") 레퍼런스부터 다시 모으고 새 방향을 승인받습니다.
 - Figma는 선택입니다. `/to-figma`가 `figma:figma-generate-design`으로 옮기고 링크를 `design/figma/links.md`와 `12-UI-설계.md`에 남깁니다.
