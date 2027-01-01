@@ -2,6 +2,15 @@
 
 Product Factory 플러그인의 변경 기록입니다. 버전은 `.claude-plugin/plugin.json`의 `version`과 같습니다.
 
+## 0.6.0 — 2027-01-01
+
+**웹만 만드는 제품**의 구성을 Supabase + Cloudflare Pages에서 Fastify + React + PostgreSQL(VPS)로 바꿨습니다. 검색에 나와야 하는 화면을 서버가 HTML로 그리고, 제품이 늘어도 비용이 늘지 않게 서버 한 대를 함께 씁니다. 앱, 웹 + 앱, 데스크톱 구성과 이미 만든 제품은 그대로입니다.
+
+- `scaffold-web-vps/`, `tools/new-web.mjs`(새로 추가): 서버 HTML과 SEO 태그, 이메일·Google 로그인(Better Auth), DB migration(dbmate), 회원 통계 `/admin`, GA4와 유럽 방문자 동의, 개인정보처리방침 초안, CI와 배포, 이 기능들의 e2e 테스트.
+- `PROCESS.md` §3-3(새로 추가): 명령이 Supabase, Cloudflare Pages를 말할 때 이 구성에서 무엇으로 바꿔 읽는지.
+- `/release`: 이 구성은 main에 합치는 순간 배포됩니다. 합치기 전에 `scripts/release.sh check`, 합친 뒤 `scripts/release.sh wait`.
+- `/add-stage`는 이 구성을 지원하지 않습니다.
+
 ## 0.5.0 — 2026-12-12
 
 `/revise`가 화면을 바꿀 때 코드를 고치기 전에 목업 전/후 비교를 보여 주고 확인받습니다. 지금까지는 "화면 모양만 수정" 의견이 묻지 않고 바로 코드로 갔고, 사람은 dev에 머지된 뒤에야 바뀐 화면을 처음 봤습니다.

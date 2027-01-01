@@ -1,8 +1,8 @@
 # 🏭 Product Factory
 
-**아이디어부터 스토어 심사 제출까지, 초기 제품을 0원 인프라로 만드는 Claude Code 개발 프로세스**
+**아이디어부터 스토어 심사 제출까지, 초기 제품을 적은 비용으로 만드는 Claude Code 개발 프로세스**
 
-**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. `/plan`이 처음에 지금 만드는 플랫폼(웹, 앱, 데스크톱)을 묻고 그에 맞게 저장소를 셋팅합니다. 웹은 Vite + React + Tailwind, 앱은 Expo(iOS·Android), 둘 다면 웹은 루트·앱은 `mobile/`에 따로 두고, 백엔드와 호스팅은 Supabase + Cloudflare Pages 무료 플랜입니다. UI 요소는 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)의 패턴에서 고릅니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
+**요약** — 사용자 1천~1만 명 규모의 초기 제품을 반복해서 만들기 위한 템플릿입니다. 사람은 아이디어, 기획 질문에 대한 답, 승인, 결제만 하고, 기획·목업·개발·QA·리뷰·dev 머지·릴리스는 Claude Code 명령이 진행합니다. `/build`는 시작하면 끝날 때까지 묻지 않습니다. `/plan`이 처음에 지금 만드는 플랫폼(웹, 앱, 데스크톱)을 묻고 그에 맞게 저장소를 셋팅합니다. 웹만 만들면 Fastify + React + PostgreSQL을 VPS 한 대에 배포합니다. 앱은 Expo(iOS·Android), 웹과 앱이면 웹(Vite)은 루트·앱은 `mobile/`에 두고 백엔드와 호스팅은 Supabase + Cloudflare Pages 무료 플랜입니다. UI 요소는 [UI Pattern Atlas](https://ui-pattern-atlas.pages.dev)의 패턴에서 고릅니다. 이 저장소는 Claude Code 플러그인이면서 새 제품 저장소의 뼈대입니다.
 
 ---
 
@@ -66,6 +66,8 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 | `standard/DOC-STANDARD.md` | 문서 규격 v3 ([doc-templates v2](https://github.com/heizence/doc-templates) 확장) |
 | `scaffold/` | 새 제품 저장소 뼈대의 공통 부분 (문서 00~14, 디자인 폴더, Supabase, CI, 스크립트) |
 | `scaffold-web/` | 웹(Vite + React + Tailwind) 부분. 루트에 덧씌움 |
+| `scaffold-web-vps/` | 웹만 만드는 제품의 서버, DB, 로그인, 통계, 배포 (PROCESS.md §3-3) |
+| `tools/new-web.mjs` | 웹만 만드는 제품의 저장소 파일을 만듦 |
 | `scaffold-expo/` | 앱(Expo) 부분. 앱만이면 루트, 웹 + 앱이면 `mobile/` |
 | `tools/atlas.mjs` | UI Pattern Atlas 패턴 검색·보기·복사. 고정 커밋은 `tools/atlas.lock` |
 
@@ -73,6 +75,7 @@ claude plugin marketplace update heizence && claude plugin update product-factor
 
 | 항목 | 무료 한도 | 넘을 때 |
 |---|---|---|
+| VPS (웹만 만드는 제품) | 월 정액. 여러 제품이 함께 씀 | 사양 올리기 또는 그 제품만 다른 서버로 |
 | Supabase | 활성 프로젝트 2개, DB 500MB, MAU 5만 | 명령이 멈추고 알림, 유료 전환은 사람 |
 | Cloudflare Pages | 정적 요청 무제한, 월 500회 빌드 | - |
 | EAS | 월 30회 빌드(iOS 15회) | 심사 제출 때만 사용 |

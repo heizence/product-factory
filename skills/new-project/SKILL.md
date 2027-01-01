@@ -1,18 +1,19 @@
 ---
 name: new-project
-description: Product Factory 뼈대로 새 제품 저장소를 만든다. 플랫폼(웹, 앱, 데스크톱)에 맞는 구성(웹 Vite + React, 앱 Expo, 둘 다면 웹은 루트·앱은 mobile/), 비공개 GitHub 저장소, 문서 규격 v3, Supabase·CI·스크립트, dev 브랜치와 보호 규칙까지. 보통은 /plan 첫 회차가 이 절차를 실행한다. "/new-project <이름>"으로 직접 쓸 수도 있다.
+description: Product Factory 뼈대로 새 제품 저장소를 만든다. 플랫폼(웹, 앱, 데스크톱)에 맞는 구성(웹만이면 Fastify + React + PostgreSQL, 앱 Expo, 둘 다면 웹은 루트·앱은 mobile/), 비공개 GitHub 저장소, 문서 규격 v3, DB·CI·스크립트, dev 브랜치와 보호 규칙까지. 보통은 /plan 첫 회차가 이 절차를 실행한다. "/new-project <이름>"으로 직접 쓸 수도 있다.
 disable-model-invocation: true
 ---
 
 # /new-project — 새 제품 저장소
 
-먼저 이 스킬 폴더 기준 `../../PROCESS.md`(특히 §3)를 읽는다. 뼈대는 세 부분이다.
+먼저 이 스킬 폴더 기준 `../../PROCESS.md`(특히 §3)를 읽는다. 뼈대는 네 부분이다.
 
 | 폴더 | 내용 |
 |---|---|
 | `../../scaffold/` | 공통: 문서, `design/`, `supabase/`, `scripts/`, `e2e/`, Playwright, CI, `.claude/settings.json`, `CLAUDE.md` |
 | `../../scaffold-web/` | 웹(Vite + React + Tailwind). 자세한 것은 그 폴더의 `STACK.md` |
 | `../../scaffold-expo/` | 앱(Expo). 자세한 것은 그 폴더의 `STACK.md` |
+| `../../scaffold-web-vps/` | 웹만 만드는 제품의 서버, DB, 로그인, 통계, 배포. `../../tools/new-web.mjs`가 덧씌운다 |
 
 `/plan` 첫 회차가 이 절차를 부르면 입력은 이미 정해져 있다(브리프, 플랫폼, 이름, 소유자, 위치, 식별자). 직접 실행했으면 아래 입력 중 빠진 것을 한 번에 묻는다.
 
@@ -26,13 +27,27 @@ disable-model-invocation: true
 
 | 지금 만드는 플랫폼 | 구성 |
 |---|---|
-| 웹, 데스크톱, 웹 + 데스크톱 | **웹**: 루트에 Vite 앱. 데스크톱은 `/plan`이 `/add-desktop`을 작업으로 넣는다 |
+| 웹만 | **웹 서버**: Fastify + React + PostgreSQL. 아래 "웹만일 때" 절차 |
+| 데스크톱, 웹 + 데스크톱 | **웹**: 루트에 Vite 앱. 데스크톱은 `/plan`이 `/add-desktop`을 작업으로 넣는다 |
 | iOS·Android만 | **앱**: 루트에 Expo 앱 |
 | 웹(또는 데스크톱) + iOS·Android | **웹 + 앱**: 루트에 Vite 앱, `mobile/`에 Expo 앱(npm workspaces), 함께 쓰는 코드는 `shared/` |
 
 - 앱이 있으면 식별자(`ios.bundleIdentifier`, `android.package`). 기본 추천 `com.<소유자>.<이름>`.
 
+## 웹만일 때
+
+아래 "절차"의 2~8단계 대신 이것을 한다.
+
+1. 절차 1단계의 사전 확인. 단 `supabase`는 필요 없고 `node -v`는 22.13 이상이어야 한다. 이름은 서비스 주소(`<이름>.도메인`)가 되므로 영문 소문자, 숫자, `-`로 30자까지.
+2. `node ../../tools/new-web.mjs <만들 폴더> --name "<표시 이름>"`(이 스킬 폴더 기준 경로). 그 폴더로 들어가 `git init -b main`.
+3. `npm install && npx playwright install chromium && npm run env:init && npm run db:up && npm run db:migrate`. 포트 5433이 이미 쓰이면 어느 것이 쓰는지 알리고, 사람의 확인 없이 다른 제품의 컨테이너를 끄지 않는다.
+4. 모두 통과해야 한다: `npm run typecheck && npm run lint && npm test && npm run e2e`.
+5. 절차 7단계 "채우기" 중 문서에 해당하는 것과 `shared/site.ts`(한 줄 소개, 언어). 운영자 이름과 문의 이메일은 공개되므로 사람에게 받은 것만 넣고, 없으면 비워 둔다(첫 릴리스 전 점검이 잡는다).
+6. 절차 9~12단계(git 훅, 저장소, 보호 규칙, 안내). 안내에서 `.env.dev`는 이미 만들어졌으므로 뺀다.
+
 ## 절차
+
+웹만이 아닌 구성.
 
 1. **사전 확인.** 아래를 모두 확인한다. 하나라도 빠지면 설치·설정 명령을 안내하고 멈춘다(브리프는 `~/.product-factory/briefs/`에 남아 있으므로 고친 뒤 다시 실행하면 된다). 같은 이름의 폴더나 저장소가 있으면 멈추고 묻는다.
    - `gh auth status`: 쓰려는 계정이 활성이고 토큰 권한에 `repo`와 **`workflow`**가 있다. `workflow`가 없으면 `.github/workflows/`가 든 push가 거절되어 빈 저장소만 남는다. `GH_TOKEN` 환경변수가 설정돼 있으면 그 토큰이 우선 쓰이므로, `gh auth refresh -s workflow`가 아니라 토큰 자체를 바꿔야 한다고 알린다.
@@ -82,7 +97,7 @@ disable-model-invocation: true
 
 ## 하지 않는 것
 
-- `.env.*` 파일에 값을 쓰지 않는다. 계정을 만들거나 로그인하지 않는다.
-- 운영 Supabase 프로젝트, Cloudflare 프로젝트, EAS 프로젝트를 만들지 않는다(사람이 출시 전에 만든다).
+- `.env.*` 파일에 값을 쓰지 않는다(웹만일 때 `npm run env:init`이 로컬 값을 만드는 것은 예외). 계정을 만들거나 로그인하지 않는다.
+- 운영 Supabase 프로젝트, Cloudflare 프로젝트, EAS 프로젝트를 만들지 않는다. 서버에 서비스를 등록하지 않는다(사람이 출시 전에 만든다).
 - 다른 계정의 인증 수단(예: 다른 계정에 연결된 SSH 키)으로 push를 우회하지 않는다.
 - 플랫폼을 추측하지 않는다. "나중에 앱으로 낼 수도 있다"는 가능성만으로 앱 구성을 고르지 않는다.
